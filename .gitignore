@@ -1,0 +1,104 @@
+## ====================================================================
+## Visual Studio / .NET Core / C#
+## ====================================================================
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Oo]bj/
+[Oo]ut/
+bin/
+obj/
+Generated\ Files/
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+.artifacts/
+
+# MSTest / NUnit / xUnit
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# Files built by Visual Studio / MSBuild
+*.pdb
+*.idb
+*.ilk
+*.tmp
+*.log
+*.tlog
+*.binlog
+MSBuild_Logs/
+
+# IDEs: Visual Studio / VS Code / JetBrains Rider
+.vs/
+.idea/
+*.DotSettings.user
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## ====================================================================
+## Docker & Containers
+## ====================================================================
+.docker/
+docker-compose.override.yml
+docker-compose.*.local.yml
+
+## ====================================================================
+## Secrets & Environment variables
+## ====================================================================
+.env
+.env.*
+!.env.example
+*.local.json
+appsettings.*.local.json
+
+## ====================================================================
+## OS generated files
+## ====================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
