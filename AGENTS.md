@@ -28,7 +28,10 @@ and **Feature Implementation**.
 ### 1. Exploration & Analysis Workflow (no issue required)
 
 This mode is dedicated to open questions, functional analysis, technical audits,
-and architectural reflection.
+and architectural reflection. It is powered by two specialized skills:
+- **`functional-discovery`**: Use for business requirements, ideation, user scenarios, Socratic challenge, and User Story framing.
+- **`architecture-discovery`**: Use for technical design, MCP contracts, EF Core/SQLite schemas, and architectural viability.
+- **Bridge**: Seamlessly transition from `functional-discovery` to `architecture-discovery` whenever a functional idea introduces significant architectural complexity.
 
 - **Trigger**: A question, a functional analysis request, or a reflection on
   code structure from the user.
@@ -43,7 +46,7 @@ and architectural reflection.
 ### 2. Feature Implementation Workflow (driven by GitHub Issue)
 
 This mode applies whenever code or configuration in the project needs to be
-added, modified, or deleted.
+added, modified, or deleted. It is governed by the **`issue-workflow`** skill and **`testing-strategy`** skill.
 
 - **Mandatory trigger**: A validated **GitHub Issue**.
 - **Execution cycle**:
