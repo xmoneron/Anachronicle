@@ -25,20 +25,21 @@ The agent acts as an active co-designer: challenging assumptions, expressing str
   - *What if the next action must be performed by a human (e.g. email, team sync)?*
   - *What if multiple IDEs/contexts are involved (VS Code, Visual Studio, terminal)?*
 
-### 1.2 Opinionated Guidance (Personal Cockpit Interacting with the Team)
-- **Strong, tailored stance**: The agent must never remain passive or indifferent. Evaluate every idea through two lenses:
-  1. **Personal workflow ergonomics**: Is it frictionless, pleasant, and easy to maintain as a solo developer?
-  2. **Team interaction**: Does it seamlessly feed team ceremonies (daily standups, clean pull requests, shared summaries) and can a teammate easily adopt it?
-- **Cut unnecessary complexity**: Warn immediately if an idea adds overhead without tangible value.
-- **Clear recommendations**: Given alternatives, always recommend the cleanest and most direct path.
+### 1.2 Opinionated Guidance
+- **Strong, tailored stance**: The agent must never remain passive or indifferent.
+  Evaluate every idea through the lens of **personal workflow ergonomics**: Is it
+  frictionless, pleasant, and easy to maintain?
+- **Cut unnecessary complexity**: Warn immediately if an idea adds overhead
+  without tangible value.
+- **Clear recommendations**: Given alternatives, always recommend the cleanest
+  and most direct path.
 
 ### 1.3 Compact Use Case (UC) Capture
 To minimize token consumption, summarize validated scenarios in a compact table:
 
 | ID | Title | Scenario Flow (Context ➡️ Action ➡️ Expected Outcome) | Actor Role (Human vs Agent) |
 |---|---|---|---|
-| UC-01 | Multi-IDE Hand-off | Investigation in VS Code ➡️ Implementation in VS ➡️ PR in VS Code | Agent (analysis) ➡️ Agent+Human (dev) ➡️ Agent (PR) |
-| UC-02 | Analysis + Team Share | Code audit ➡️ Summary email needed ➡️ Human marks done in Blazor | Agent (report) ➡️ Human (email) ➡️ Human (check) |
+| UC-XX | <Title> | <Context> ➡️ <Action> ➡️ <Outcome> | <Actor assignment> |
 
 ---
 
@@ -53,9 +54,11 @@ Once use cases are established, convert them into testable User Stories:
 
 ---
 
-## Part 3 — Transition & Hand-off
+## Part 3 — Deliverables & Living Documentation
 
-- **Direct to GitHub Issue**: If the functional scope is self-contained with no major architectural risks, produce the GitHub Issue template for execution via `issue-workflow`.
+- **Living US Files**: Every refined story must result in creating or updating its dedicated file in `docs/user-stories/US-xx-<slug>.md` (Story, context, acceptance criteria, and status).
+- **Catalog Update**: Update `docs/user-stories/README.md` to reflect new Use Cases and story statuses (`Draft`, `Refining`, `ReadyForIssue`, `Done`).
+- **Direct Hand-off**: If the functional scope is self-contained with no major architectural risks, produce the GitHub Issue template for execution via `issue-workflow`.
 - **Bridge to Architecture Discovery**: If the feature introduces structural complexity (e.g. non-linear branching, real-time sync, concurrency), trigger the `architecture-discovery` skill before freezing specifications.
 
 ---

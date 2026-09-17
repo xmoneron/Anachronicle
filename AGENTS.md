@@ -25,37 +25,24 @@ The only exceptions are:
 The project is organized around two distinct modes: **Exploration & Analysis**
 and **Feature Implementation**.
 
-### 1. Exploration & Analysis Workflow (no issue required)
+### 1. Exploration & Analysis (no issue required)
 
-This mode is dedicated to open questions, functional analysis, technical audits,
-and architectural reflection. It is powered by two specialized skills:
-- **`functional-discovery`**: Use for business requirements, ideation, user scenarios, Socratic challenge, and User Story framing.
-- **`architecture-discovery`**: Use for technical design, MCP contracts, EF Core/SQLite schemas, and architectural viability.
-- **Bridge**: Seamlessly transition from `functional-discovery` to `architecture-discovery` whenever a functional idea introduces significant architectural complexity.
-
-- **Trigger**: A question, a functional analysis request, or a reflection on
-  code structure from the user.
-- **Scope**: Read-only access to the codebase, diagnostics, exploring
-  alternatives, schemas, and technical notes. No project files are modified.
-- **Deliverables**: Discussion synthesis or artifacts (analysis, diagrams,
+Open questions, functional analysis, technical audits, and architectural
+reflection.
+- **`functional-discovery`** — Business requirements, ideation, user scenarios,
+  Socratic challenge, and User Story framing.
+- **`architecture-discovery`** — Technical design, MCP contracts, EF Core/SQLite
+  schemas, and architectural viability.
+- Transition naturally from one to the other when needed.
+- Scope: read-only access to the codebase. No project files are modified.
+- Deliverables: discussion synthesis or artifacts (analysis, diagrams,
   comparisons).
-- **GitHub Issue (Optional)**: If the analysis leads to an implementation
-  decision, a GitHub Issue is created to formalize the need and transition to
-  the implementation workflow.
 
-### 2. Feature Implementation Workflow (driven by GitHub Issue)
+### 2. Feature Implementation (GitHub Issue required)
 
-This mode applies whenever code or configuration in the project needs to be
-added, modified, or deleted. It is governed by the **`issue-workflow`** skill and **`testing-strategy`** skill.
-
-- **Mandatory trigger**: A validated **GitHub Issue**.
-- **Execution cycle**:
-  1. **GitHub Issue** → Mandatory starting point
-  2. **Impact Analysis** → Produced by the agent (artifact), reviewed by the user
-  3. **Implementation Plan** → Detailed file-by-file plan, submitted for explicit approval
-  4. **Development** → Strict execution according to the approved plan
-  5. **Tests** → Unit tests (TU) + Integration tests (TI)
-  6. **Verification** → Build, tests, walkthrough
+All code and configuration changes are driven by a validated **GitHub Issue**.
+- **`issue-workflow`** — Full development cycle (analysis → plan → dev → verify).
+- **`testing-strategy`** — Testing conventions and strategy (TU + TI).
 
 ## Project
 
@@ -68,6 +55,14 @@ added, modified, or deleted. It is governed by the **`issue-workflow`** skill an
 
 ### Project Structure
 
-- `src/` — Application source code
-- `test/` — Unit tests and integration tests
+- `src/Anachronicle.Api` — MCP server + ASP.NET Core API
+- `src/Anachronicle.Dashboard` — Blazor frontend (Dashboard)
+- `test/Anachronicle.Tests.Unit` — Unit tests
+- `test/Anachronicle.Tests.Integration` — Integration tests
 - `docker/` — Docker build targets and configuration
+
+### Commands
+
+- Build: `dotnet build`
+- Test: `dotnet test`
+- Run API: `dotnet run --project src/Anachronicle.Api`

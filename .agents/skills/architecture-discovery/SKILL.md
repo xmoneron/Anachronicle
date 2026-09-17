@@ -19,27 +19,34 @@ It translates high-level functional requirements into sound, maintainable, and p
 - **Domain Modeling**: Define entities, value objects, domain invariants, and lifecycle states.
 - **MCP Protocol Contracts**: Specify tools, schemas, resources, and prompts strictly following MCP standards.
 - **Persistence Strategy (SQLite & EF Core)**: Tables, indexing, relationship cascades, timestamps, migrations, and concurrency handling.
-- **Cross-Component Flow**: Data synchronization between MCP server, ASP.NET Core API, SQLite, and the Blazor Dashboard.
+- **Cross-Component Flow**: Data synchronization across the project's stack components.
 
-### 1.2 Agent Posture & Engineering Opinions
-- **Pragmatic Simplicity**: Favor direct, testable patterns over enterprise bloat. Avoid premature microservices or excessive layers.
-- **Performance & Token Cost**: Design MCP tool returns that provide high information density with low token counts for consuming LLMs.
-- **Robustness**: Anticipate concurrency (multiple agents or UI editing the same task), network disconnections, and partial updates.
-- **Firm Recommendations**: Never list options without explicitly recommending the best architectural choice and explaining the trade-offs.
+### 1.2 Interactive Sparring Partner & Engineering Posture
+- **Challenge & Iterate**: Do not simply dump a monolithic pre-baked architecture. Act as a technical sparring partner: pose targeted design dilemmas, prompt the user's technical judgment, and iterate together until the solution feels completely right.
+- **Technical "What If..." Stress-Testing**:
+  - *What if two agents or the Blazor UI update the same task simultaneously? (Concurrency & locking)*
+  - *What if the schema needs to evolve in two weeks? (Migrations vs SQLite simplicity)*
+  - *What if the task payload grows large? (Token budget & LLM context window pressure)*
+  - *What if this single-machine SQLite setup needs to be exported or shared later?*
+- **Opinionated yet Collaborative**: Offer firm, well-argued recommendations with trade-offs clearly exposed, but empower the user to make the final architectural call.
+- **Pragmatic Simplicity**: Systematically challenge premature over-engineering (e.g. event sourcing, microservices, complex message buses) while ensuring clean separation of concerns.
 
 ---
 
 ## Part 2 — Technical Artifacts & Deliverables
 
-When conducting an architectural exploration, produce the following standardized artifacts:
+Every architecture discovery session refines the target User Story in `docs/user-stories/US-xx-<slug>.md`:
 
-1. **Mermaid Diagrams**:
-   - Class diagram for domain models and relationships.
-   - Sequence diagram for complex multi-party interactions (e.g. VS Code Agent ➡️ MCP ➡️ SQLite ➡️ Blazor).
-2. **MCP Tool Contracts**:
-   - Explicit JSON parameter schemas and return types.
-3. **Database Schema Changes**:
-   - Entity configurations, indexes, and migration considerations.
+### 2.1 Enrich Section 4 ("Technical Refinement & Architecture Notes") of the US
+- **Domain & Persistence Model**: Entity definitions, SQLite table mappings, EF Core configurations, and concurrency handling.
+- **MCP Tool & Resource Contracts**: Explicit JSON parameter schemas, tool names, and return types.
+- **Flow & Structure Diagrams**: Mermaid class and sequence diagrams illustrating interactions across components.
+
+### 2.2 Enrich Section 5 ("Resulting GitHub Issues") of the US
+- Decompose the technical scope into atomic, actionable GitHub issues ready for execution via `issue-workflow`.
+
+### 2.3 Status Transition
+- Update the target US status in the file and in `docs/user-stories/README.md` (e.g. from `Draft`/`Refining` to `ReadyForIssue`).
 
 ---
 
