@@ -112,6 +112,6 @@ classDiagram
 
 ## 5. Resulting GitHub Issues
 
-- [ ] **Issue 1**: `feat(domain): TaskRecord and TodoItem entities with SQLite EF Core persistence`
-- [ ] **Issue 2**: `feat(mcp): task_initialize tool and integration tests`
-- [ ] **Issue 3**: `feat(dashboard): active tasks listing and visual checklist in Blazor UI`
+- [ ] [**#3**](https://github.com/xmoneron/Anachronicle/issues/3): `feat(domain): TaskRecord and TodoItem entities with SQLite EF Core persistence`
+- [ ] [**#4**](https://github.com/xmoneron/Anachronicle/issues/4): `feat(mcp): task_initialize tool and integration tests`
+- [ ] [**#5**](https://github.com/xmoneron/Anachronicle/issues/5): `feat(dashboard): active tasks listing and visual checklist in Blazor UI`
