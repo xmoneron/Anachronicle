@@ -1,9 +1,9 @@
 # US-01: Task Initialization & Context Capture
 
-- **Status**: `Refining`
-- **Priority**: High (MVP Foundation)
+- **Status**: `ReadyForIssue`
+- **Priority**: High (MVP Foundation & Vertical Slice)
 - **Linked Use Cases**: `UC-01`, `UC-02`, `UC-03`
-- **Target Component**: MCP Server, SQLite Persistence, API Domain
+- **Target Components**: MCP Server, SQLite Persistence, ASP.NET Core API, Blazor Dashboard
 
 ---
 
@@ -24,6 +24,7 @@ When an agent finishes an initial code investigation or when the developer kicks
 2. The agent analyzes the code and generates a breakdown plan.
 3. The agent calls the MCP tool `task_initialize`.
 4. Anachronicle validates the payload, generates a unique readable ID (e.g. `TSK-1`), stores the task and todos in SQLite, and returns a confirmation.
+5. The user opens the Blazor Dashboard and immediately sees the new task card and its pending todo checklist.
 
 ---
 
@@ -31,34 +32,86 @@ When an agent finishes an initial code investigation or when the developer kicks
 
 - [ ] **AC-1 (MCP Tool Signature)**: An MCP tool `task_initialize` is exposed with parameters:
   - `title` (string, required): Short descriptive title.
-  - `objective` (string, required): Clear Definition of Done / goal.
+  - `objective` (string, required): Clear Definition of Done / goal (distinct from individual steps).
   - `type` (string, optional, default: `Development`): `Analysis` | `Development` | `General`.
-  - `context` (string, optional): Raw markdown summary of initial findings or constraints.
+  - `context` (string, optional): Raw markdown summary of initial findings, affected files, or constraints.
   - `initial_todos` (array of strings, optional): Ordered list of actionable steps.
   - `parent_task_id` (string, optional): Parent task identifier for sub-tasks or branched tasks.
-- [ ] **AC-2 (Persistence)**:
-  - Generates a human-friendly readable task ID (e.g., `TSK-1`, `TSK-2`).
-  - Stores the task with status `Open` and `CreatedAtUtc = DateTimeOffset.UtcNow`.
-  - Stores each initial todo with status `Pending` and sequential order index.
+- [ ] **AC-2 (Persistence & ID Strategy)**:
+  - Generates a human-friendly readable task ID (e.g., `TSK-1`, `TSK-2`) backed by an auto-incrementing SQLite integer ID.
+  - Stores the task in `TaskRecords` with status `Open`, `CreatedAtUtc`, and `UpdatedAtUtc`.
+  - Stores each initial todo in `TodoItems` with status `Pending` and sequential order index.
 - [ ] **AC-3 (Response Payload)**:
-  - Returns structured result including `taskId`, `status`, `todoCount`, and a readable confirmation message.
+  - Returns structured result including `taskId`, `title`, `type`, `status`, `todoCount`, and a readable confirmation message.
 - [ ] **AC-4 (Validation & Error Handling)**:
-  - Rejects empty titles or objectives with meaningful error descriptions.
-  - Validates `parent_task_id` if provided (fails gracefully if parent does not exist).
+  - Throws native MCP errors (`isError: true`) when required fields (`title`, `objective`) are missing or empty.
+  - Provides a tolerant `TaskIdParser` accepting formats like `"TSK-1"`, `"tsk-1"`, `"1"`, `"#1"`.
+  - Fails gracefully with a clear message if `parent_task_id` does not exist.
+- [ ] **AC-5 (Visual Verification via Dashboard)**:
+  - Exposes an API endpoint `GET /api/tasks` returning active tasks with their todos.
+  - The Blazor Dashboard displays active task cards with their objective and checklist for end-to-end verification.
 
 ---
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `architecture-discovery`)*
-- **Domain Model**: `TaskRecord`, `TodoItem`.
-- **Database**: SQLite table with EF Core configuration.
-- **MCP Contract**: Tool name, schema parameters, JSON return format.
+### 4.1 Domain Model & SQLite Schema
+
+```mermaid
+classDiagram
+    class TaskRecord {
+        +int Id PK AutoIncrement
+        +string TaskId => "TSK-{Id}"
+        +string Title
+        +string Type "Analysis | Development | General"
+        +string Status "Open | InProgress | Paused | Completed | Blocked"
+        +string Objective
+        +string? ContextSummary
+        +int? ParentTaskId FK
+        +DateTimeOffset CreatedAtUtc
+        +DateTimeOffset UpdatedAtUtc
+        +DateTimeOffset? CompletedAtUtc
+    }
+
+    class TodoItem {
+        +int Id PK AutoIncrement
+        +int TaskRecordId FK
+        +int OrderIndex
+        +string Description
+        +bool IsCompleted
+        +DateTimeOffset CreatedAtUtc
+        +DateTimeOffset? CompletedAtUtc
+    }
+
+    TaskRecord "1" --> "*" TodoItem : HasMany (Cascade Delete)
+    TaskRecord "0..1" --> "*" TaskRecord : SubTasks
+```
+
+### 4.2 MCP Tool Contract
+
+- **Method**: `InitializeTask` in `TaskTools.cs`
+- **Attribute**: `[McpServerTool, Description("Initializes a new task with its objective, context, and initial todo checklist.")]`
+- **Return Type**:
+  ```csharp
+  public record TaskInitializeResult(
+      string TaskId,
+      string Title,
+      string Type,
+      string Status,
+      int TodoCount,
+      DateTimeOffset CreatedAtUtc,
+      string Message);
+  ```
+
+### 4.3 REST & Blazor Integration
+
+- `GET /api/tasks` : Returns active tasks (`Open`, `InProgress`, `Blocked`, `Paused`) with their nested `TodoItems`.
+- Blazor Dashboard (`Home.razor` or dedicated `TasksView.razor`) displays task cards with live progress.
 
 ---
 
 ## 5. Resulting GitHub Issues
 
-*(To be created once refinement is complete)*
-- [ ] #TBD: Implement Task domain model and EF Core persistence
-- [ ] #TBD: Implement `task_initialize` MCP tool and integration tests
+- [ ] **Issue 1**: `feat(domain): TaskRecord and TodoItem entities with SQLite EF Core persistence`
+- [ ] **Issue 2**: `feat(mcp): task_initialize tool and integration tests`
+- [ ] **Issue 3**: `feat(dashboard): active tasks listing and visual checklist in Blazor UI`

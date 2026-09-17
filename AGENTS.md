@@ -37,6 +37,9 @@ reflection.
 - Scope: read-only access to the codebase. No project files are modified.
 - Deliverables: discussion synthesis or artifacts (analysis, diagrams,
   comparisons).
+- **User Story Review Gate**: Any addition or modification to a User Story file
+  (`docs/user-stories/US-xx.md`) must present a full rendered preview in the response
+  and explicitly invite the user to comment, adjust, or critique the proposal before freezing.
 
 ### 2. Feature Implementation (GitHub Issue required)
 
