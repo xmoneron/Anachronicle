@@ -20,16 +20,39 @@ The only exceptions are:
 - **Always respond in French** to the user.
 - All code, comments, variable names, and documentation must be written **in English**.
 
-## Development Workflow
+## Workflows
 
-All development is driven by **GitHub Issues**. The cycle is:
+The project is organized around two distinct modes: **Exploration & Analysis**
+and **Feature Implementation**.
 
-1. **GitHub Issue** → Mandatory starting point
-2. **Impact Analysis** → Produced by the agent, reviewed by the user
-3. **Implementation Plan** → Detailed, reviewed and approved by the user
-4. **Development** → Only according to the approved plan
-5. **Tests** → TU (unit tests) + TI (integration tests)
-6. **Verification** → Build, tests, walkthrough
+### 1. Exploration & Analysis Workflow (no issue required)
+
+This mode is dedicated to open questions, functional analysis, technical audits,
+and architectural reflection.
+
+- **Trigger**: A question, a functional analysis request, or a reflection on
+  code structure from the user.
+- **Scope**: Read-only access to the codebase, diagnostics, exploring
+  alternatives, schemas, and technical notes. No project files are modified.
+- **Deliverables**: Discussion synthesis or artifacts (analysis, diagrams,
+  comparisons).
+- **GitHub Issue (Optional)**: If the analysis leads to an implementation
+  decision, a GitHub Issue is created to formalize the need and transition to
+  the implementation workflow.
+
+### 2. Feature Implementation Workflow (driven by GitHub Issue)
+
+This mode applies whenever code or configuration in the project needs to be
+added, modified, or deleted.
+
+- **Mandatory trigger**: A validated **GitHub Issue**.
+- **Execution cycle**:
+  1. **GitHub Issue** → Mandatory starting point
+  2. **Impact Analysis** → Produced by the agent (artifact), reviewed by the user
+  3. **Implementation Plan** → Detailed file-by-file plan, submitted for explicit approval
+  4. **Development** → Strict execution according to the approved plan
+  5. **Tests** → Unit tests (TU) + Integration tests (TI)
+  6. **Verification** → Build, tests, walkthrough
 
 ## Project
 
