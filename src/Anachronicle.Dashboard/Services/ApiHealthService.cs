@@ -1,6 +1,4 @@
-using System.Net.Http.Json;
 using System.Text.Json.Serialization;
-using Microsoft.Extensions.Logging;
 
 namespace Anachronicle.Dashboard.Services;
 
@@ -47,7 +45,7 @@ public class ApiHealthService : IApiHealthService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to connect to Anachronicle API");
+            _logger.ApiConnectionFailed(ex);
             return new ApiHealthViewModel(false, "Unreachable", "N/A", "N/A", false, "N/A", null, ex.Message);
         }
     }

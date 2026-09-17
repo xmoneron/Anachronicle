@@ -67,5 +67,21 @@ All code and configuration changes are driven by a validated **GitHub Issue**.
 ### Commands
 
 - Build: `dotnet build`
+- Format check: `dotnet format --verify-no-changes`
 - Test: `dotnet test`
 - Run API: `dotnet run --project src/Anachronicle.Api`
+
+## Code Style & Conventions
+
+- **Using Directives**:
+  - Directives must always be placed at the very top of the file, outside and before the namespace declaration (`csharp_using_directive_placement = outside_namespace`).
+  - Sort alphabetically with `System` directives ordered first (`dotnet_sort_system_directives_first = true`).
+- **File-scoped Namespaces**:
+  - Always use file-scoped namespace declarations (`namespace Anachronicle.Namespace;`). Block-scoped namespaces are prohibited except for auto-generated files/migrations.
+- **XML Documentation**:
+  - Complete XML documentation (`<summary>`, `<param>`, `<returns>`) is strictly required on all public and protected types, constructors, methods, and properties in production libraries (`src/`). Missing XML documentation comments (`CS1591`) are treated as build errors.
+- **High-Performance Logging**:
+  - Direct unoptimized logging calls (`_logger.LogInformation(...)`, `_logger.LogWarning(...)`) are prohibited in production assemblies. Use `[LoggerMessage]` source generator partial extension methods (`CA1848`) in dedicated `LogExtensions` classes to guarantee zero-allocation logging.
+- **Mandatory Verification**:
+  - Agents must always execute `dotnet format --verify-no-changes` alongside `dotnet build` and `dotnet test` to verify that all code style, formatting, and analyzer rules pass without changes.
+

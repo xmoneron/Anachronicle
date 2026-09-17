@@ -1,7 +1,6 @@
+using Anachronicle.Api.Infrastructure.Logging;
 using Anachronicle.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace Anachronicle.Api.Controllers;
 
@@ -50,7 +49,7 @@ public class HealthController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to connect to SQLite database during health check");
+            _logger.DatabaseHealthCheckFailed(ex);
         }
 
         var status = new HealthStatusResponse(

@@ -4,6 +4,8 @@ WORKDIR /source
 
 # Copy solution and project files for caching restore layer
 COPY Anachronicle.sln ./
+COPY Directory.Build.props ./
+COPY .editorconfig ./
 COPY src/Anachronicle.Api/Anachronicle.Api.csproj src/Anachronicle.Api/
 COPY src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj src/Anachronicle.Dashboard/
 COPY test/Anachronicle.Tests.Unit/Anachronicle.Tests.Unit.csproj test/Anachronicle.Tests.Unit/

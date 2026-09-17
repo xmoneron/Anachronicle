@@ -1,0 +1,53 @@
+# Top-most EditorConfig file
+root = true
+
+# Default formatting for all files
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false
+
+# C# files
+[*.cs]
+# Using directives placement and sorting
+csharp_using_directive_placement = outside_namespace:error
+dotnet_sort_system_directives_first = true:error
+dotnet_separate_import_directive_groups = false:suggestion
+
+# Namespace declarations
+csharp_style_namespace_declarations = file_scoped:error
+
+# Code style rules
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Roslyn Diagnostic Severities
+dotnet_diagnostic.CS1591.severity = error
+dotnet_diagnostic.CA1848.severity = error
+dotnet_diagnostic.IDE0005.severity = error
+
+# Generated Code & EF Core Migrations
+[**/Migrations/**]
+generated_code = true
+dotnet_diagnostic.IDE0160.severity = none
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.IDE0005.severity = none
+
+[*.Designer.cs]
+generated_code = true
+dotnet_diagnostic.IDE0160.severity = none
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.IDE0005.severity = none

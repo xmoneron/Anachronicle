@@ -1,7 +1,6 @@
+using Anachronicle.Api.Infrastructure.Logging;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Anachronicle.Api.Infrastructure.Persistence;
 
@@ -30,14 +29,14 @@ public static class DatabaseInitializer
                 var directory = Path.GetDirectoryName(builder.DataSource);
                 if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
                 {
-                    logger.LogInformation("Creating directory for SQLite database: {Directory}", directory);
+                    logger.CreatingDatabaseDirectory(directory);
                     Directory.CreateDirectory(directory);
                 }
             }
         }
 
-        logger.LogInformation("Applying SQLite database migrations...");
+        logger.ApplyingDatabaseMigrations();
         await dbContext.Database.MigrateAsync();
-        logger.LogInformation("SQLite database is ready.");
+        logger.DatabaseReady();
     }
 }

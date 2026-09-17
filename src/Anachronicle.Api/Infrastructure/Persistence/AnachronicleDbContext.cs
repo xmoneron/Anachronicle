@@ -8,6 +8,10 @@ namespace Anachronicle.Api.Infrastructure.Persistence;
 /// </summary>
 public class AnachronicleDbContext : DbContext
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AnachronicleDbContext"/> class with the specified options.
+    /// </summary>
+    /// <param name="options">The database context configuration options.</param>
     public AnachronicleDbContext(DbContextOptions<AnachronicleDbContext> options)
         : base(options)
     {
@@ -28,6 +32,7 @@ public class AnachronicleDbContext : DbContext
     /// </summary>
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
+    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -1,6 +1,5 @@
 using Anachronicle.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +19,7 @@ builder.Services.AddCors(options =>
 });
 
 // SQLite Persistence
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                        ?? "Data Source=data/anachronicle.db";
 builder.Services.AddDbContext<AnachronicleDbContext>(options =>
 {
@@ -58,4 +57,7 @@ await DatabaseInitializer.InitializeDatabaseAsync(app.Services, app.Logger);
 
 app.Run();
 
+/// <summary>
+/// Entry point class exposed for integration testing with WebApplicationFactory.
+/// </summary>
 public partial class Program { }
