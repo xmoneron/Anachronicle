@@ -1,0 +1,30 @@
+# Build Stage
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /source
+
+# Copy solution and project files for caching restore layer
+COPY Anachronicle.sln ./
+COPY src/Anachronicle.Api/Anachronicle.Api.csproj src/Anachronicle.Api/
+COPY src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj src/Anachronicle.Dashboard/
+COPY test/Anachronicle.Tests.Unit/Anachronicle.Tests.Unit.csproj test/Anachronicle.Tests.Unit/
+COPY test/Anachronicle.Tests.Integration/Anachronicle.Tests.Integration.csproj test/Anachronicle.Tests.Integration/
+
+RUN dotnet restore src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj
+
+# Copy source code and publish
+COPY src/Anachronicle.Dashboard/ src/Anachronicle.Dashboard/
+WORKDIR /source/src/Anachronicle.Dashboard
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+# Runtime Stage
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+USER app
+
+COPY --from=build --chown=app:app /app/publish .
+
+ENV ASPNETCORE_URLS=http://+:5001
+EXPOSE 5001
+
+ENTRYPOINT ["dotnet", "Anachronicle.Dashboard.dll"]

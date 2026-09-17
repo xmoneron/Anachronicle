@@ -1,0 +1,41 @@
+# Build Stage
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /source
+
+# Copy solution and project files for caching restore layer
+COPY Anachronicle.sln ./
+COPY src/Anachronicle.Api/Anachronicle.Api.csproj src/Anachronicle.Api/
+COPY src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj src/Anachronicle.Dashboard/
+COPY test/Anachronicle.Tests.Unit/Anachronicle.Tests.Unit.csproj test/Anachronicle.Tests.Unit/
+COPY test/Anachronicle.Tests.Integration/Anachronicle.Tests.Integration.csproj test/Anachronicle.Tests.Integration/
+
+RUN dotnet restore src/Anachronicle.Api/Anachronicle.Api.csproj
+
+# Copy source code and publish
+COPY src/Anachronicle.Api/ src/Anachronicle.Api/
+WORKDIR /source/src/Anachronicle.Api
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+# Runtime Stage
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+# Install curl for health checks and configure data directory with non-root permissions
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /data \
+    && chown -R app:app /data /app
+
+USER app
+
+COPY --from=build --chown=app:app /app/publish .
+
+ENV ASPNETCORE_URLS=http://+:5000
+ENV ConnectionStrings__DefaultConnection="Data Source=/data/anachronicle.db"
+EXPOSE 5000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/health || exit 1
+
+ENTRYPOINT ["dotnet", "Anachronicle.Api.dll"]

@@ -94,6 +94,9 @@ appsettings.*.local.json
 .LSOverride
 Icon
 ._*
+.local/
+Library/
+
 
 # Windows
 Thumbs.db
@@ -102,3 +105,13 @@ Desktop.ini
 
 # Linux
 *~
+
+## ====================================================================
+## SQLite & Local Data
+## ====================================================================
+*.db
+*.db-shm
+*.db-wal
+/data/
+data/
+

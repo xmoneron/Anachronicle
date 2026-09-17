@@ -1,0 +1,72 @@
+@page "/"
+@inject IApiHealthService HealthService
+
+<PageTitle>Anachronicle — Health Dashboard</PageTitle>
+
+<div class="container">
+    <div class="card">
+        <h1 class="header-title">Anachronicle Dashboard</h1>
+        <p class="header-subtitle">Persistent Context & Task Tracking MCP Server</p>
+
+        @if (_health == null)
+        {
+            <p><em>Checking API health...</em></p>
+        }
+        else
+        {
+            <div>
+                <span class="badge @(_health.IsConnected && _health.Status == "Healthy" ? "badge-success" : "badge-error")">
+                    API Status: @_health.Status
+                </span>
+            </div>
+
+            <div class="grid">
+                <div class="metric">
+                    <div class="metric-label">Server</div>
+                    <div class="metric-value">@_health.Server</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">API Version</div>
+                    <div class="metric-value">@_health.Version</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Database Status</div>
+                    <div class="metric-value">@(_health.DatabaseHealthy ? "Connected (SQLite)" : "Disconnected")</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">MCP Transport</div>
+                    <div class="metric-value">@_health.McpTransport</div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_health.ErrorMessage))
+            {
+                <div style="margin-top: 16px; color: var(--error-color); font-size: 0.875rem;">
+                    <strong>Error:</strong> @_health.ErrorMessage
+                </div>
+            }
+
+            <div style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted);">
+                Last checked: @(_health.TimestampUtc?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss 'UTC'"))
+            </div>
+
+            <button class="btn-refresh" @onclick="RefreshHealthAsync">
+                Check Health Again
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private ApiHealthViewModel? _health;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshHealthAsync();
+    }
+
+    private async Task RefreshHealthAsync()
+    {
+        _health = await HealthService.CheckHealthAsync();
+    }
+}

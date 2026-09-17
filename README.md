@@ -1,38 +1,40 @@
 # Anachronicle
 
-> Un projet RPG développé en .NET avec support Docker.
+> Anachronicle is a specialized MCP server built with .NET MVC API using standard APIs, ModelContextProtocol SDK/specifications, Docker, and SQLite. It provides persistent context management, non-linear activity tracking, and daily logging capabilities for multi-agent AI workflows, featuring a user-facing dashboard UI powered by Blazor.
 
-## 📋 Prérequis
+## 📋 Prerequisites
 
-- [.NET SDK](https://dotnet.microsoft.com/download) (version recommandée : .NET 8 ou supérieure)
+- [.NET SDK](https://dotnet.microsoft.com/download) (recommended version: .NET 10 or higher)
 - [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
 
-## 🚀 Démarrage rapide
+## 🚀 Quick Start
 
-### En local avec .NET CLI
+### Local execution via .NET CLI
 
 ```bash
-# Restaurer les dépendances
+# Restore dependencies
 dotnet restore
 
-# Compiler la solution
+# Build solution
 dotnet build
 
-# Lancer le projet
+# Run application
 dotnet run
 ```
 
-### Avec Docker
+### With Docker
 
 ```bash
-# Construire et démarrer les conteneurs
+# Build and run containers
 docker compose up --build
 ```
 
-## 🛠 Structure du projet
+## 🛠 Project Structure
 
-*(À compléter au fur et à mesure du développement)*
+- `src/` — Application source code
+- `test/` — Unit tests and integration tests
+- `docker/` — Docker build targets and configuration
 
-## 📄 Licence
+## 📄 License
 
-Ce projet est sous licence privée.
+Private license.
