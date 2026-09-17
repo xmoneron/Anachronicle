@@ -1,6 +1,6 @@
 # Anachronicle
 
-> Anachronicle is a specialized MCP server built with .NET MVC API using standard APIs, ModelContextProtocol SDK/specifications, Docker, and SQLite. It provides persistent context management, non-linear activity tracking, and daily logging capabilities for multi-agent AI workflows, featuring a user-facing dashboard UI powered by Blazor.
+> Anachronicle is a specialized MCP server built with .NET MVC API using standard APIs, ModelContextProtocol SDK/specifications, Docker, and PostgreSQL. It provides persistent context management, non-linear activity tracking, and daily logging capabilities for multi-agent AI workflows, featuring a user-facing dashboard UI powered by Blazor.
 
 ## 📋 Prerequisites
 

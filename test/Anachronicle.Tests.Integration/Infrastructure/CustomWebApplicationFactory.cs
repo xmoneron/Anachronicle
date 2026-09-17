@@ -1,47 +1,57 @@
 using Anachronicle.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Testcontainers.PostgreSql;
+using Xunit;
 
 namespace Anachronicle.Tests.Integration.Infrastructure;
 
 /// <summary>
-/// Custom test application factory setting up an isolated in-memory SQLite database for integration testing.
+/// Custom test application factory setting up an isolated PostgreSQL container via Testcontainers for integration testing.
 /// </summary>
-public class CustomWebApplicationFactory : WebApplicationFactory<Program>
+public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private SqliteConnection? _sqliteConnection;
+    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:17-alpine")
+        .WithDatabase("anachronicle_test")
+        .WithUsername("postgres")
+        .WithPassword("postgres")
+        .Build();
 
+    /// <summary>
+    /// Starts the PostgreSQL container before running integration tests.
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        await _dbContainer.StartAsync();
+    }
+
+    /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services =>
         {
-            // Remove existing AnachronicleDbContext registration
             var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AnachronicleDbContext>));
             if (descriptor != null)
             {
                 services.Remove(descriptor);
             }
 
-            // Create and open an in-memory SQLite connection for test isolation
-            _sqliteConnection = new SqliteConnection("Data Source=:memory:");
-            _sqliteConnection.Open();
-
             services.AddDbContext<AnachronicleDbContext>(options =>
             {
-                options.UseSqlite(_sqliteConnection);
+                options.UseNpgsql(_dbContainer.GetConnectionString());
             });
         });
 
         builder.UseEnvironment("Testing");
     }
 
-    protected override void Dispose(bool disposing)
+    /// <summary>
+    /// Disposes the PostgreSQL container after all integration tests in the fixture have executed.
+    /// </summary>
+    public new async Task DisposeAsync()
     {
-        base.Dispose(disposing);
-        _sqliteConnection?.Dispose();
+        await _dbContainer.DisposeAsync();
     }
 }

@@ -51,7 +51,7 @@ All code and configuration changes are driven by a validated **GitHub Issue**.
 
 - **Name**: Anachronicle
 - **Mission**: MCP server providing persistent context, non-linear activity tracking, and daily logging for multi-agent workflows.
-- **Stack**: .NET MVC API, ModelContextProtocol, Docker, SQLite, Blazor (Dashboard Frontend)
+- **Stack**: .NET MVC API, ModelContextProtocol, Docker, PostgreSQL, Blazor (Dashboard Frontend)
 - **Repository**: GitHub — Anachronicle
 - **Code language**: English (code, comments, variables, documentation)
 - **Communication language**: French (agent responses)

@@ -18,12 +18,12 @@ builder.Services.AddCors(options =>
     });
 });
 
-// SQLite Persistence
+// PostgreSQL Persistence
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-                       ?? "Data Source=data/anachronicle.db";
+                       ?? "Host=localhost;Port=5432;Database=anachronicle;Username=postgres;Password=postgres";
 builder.Services.AddDbContext<AnachronicleDbContext>(options =>
 {
-    options.UseSqlite(connectionString);
+    options.UseNpgsql(connectionString);
 });
 
 // MCP Server registration

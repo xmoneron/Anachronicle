@@ -1,31 +1,35 @@
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace Anachronicle.Tests.Unit.Infrastructure;
+namespace Anachronicle.Tests.Integration.Persistence;
 
 /// <summary>
-/// Unit tests verifying database schema migrations, entity persistence, cascade deletion, and hierarchies on SQLite.
+/// Integration tests verifying PostgreSQL schema migrations, entity persistence, cascade deletion, and hierarchies via Testcontainers.
 /// </summary>
-public class AnachronicleDbContextTests : IDisposable
+public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly SqliteConnection _connection;
-    private readonly DbContextOptions<AnachronicleDbContext> _options;
+    private readonly CustomWebApplicationFactory _factory;
 
-    public AnachronicleDbContextTests()
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PostgreSqlPersistenceIntegrationTests"/> class.
+    /// </summary>
+    /// <param name="factory">The test application factory providing the PostgreSQL container.</param>
+    public PostgreSqlPersistenceIntegrationTests(CustomWebApplicationFactory factory)
     {
-        _connection = new SqliteConnection("Data Source=:memory:");
-        _connection.Open();
-
-        _options = new DbContextOptionsBuilder<AnachronicleDbContext>()
-            .UseSqlite(_connection)
-            .Options;
+        _factory = factory;
+        _ = _factory.CreateClient();
     }
 
-    private AnachronicleDbContext CreateContext() => new(_options);
+    private AnachronicleDbContext CreateContext()
+    {
+        var scope = _factory.Services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
+    }
 
     [Fact]
     public async Task MigrateAsync_AppliesAllMigrationsSuccessfully()
@@ -46,15 +50,13 @@ public class AnachronicleDbContextTests : IDisposable
         // Arrange
         await using (var context = CreateContext())
         {
-            await context.Database.MigrateAsync();
-
             var task = new TaskRecord
             {
-                Title = "Implement persistence",
-                Objective = "Ensure entities are saved to SQLite",
+                Title = "Implement PostgreSQL persistence",
+                Objective = "Ensure entities are saved to PostgreSQL",
                 Type = TaskRecordType.Development,
                 Status = TaskRecordStatus.InProgress,
-                ContextSummary = "Relevant files: DbContext.cs",
+                ContextSummary = "Relevant files: AnachronicleDbContext.cs",
                 Todos =
                 [
                     new() { Description = "Create entities", OrderIndex = 0, IsCompleted = true },
@@ -71,7 +73,7 @@ public class AnachronicleDbContextTests : IDisposable
         {
             var savedTask = await context.Tasks
                 .Include(t => t.Todos)
-                .FirstOrDefaultAsync(t => t.Title == "Implement persistence");
+                .FirstOrDefaultAsync(t => t.Title == "Implement PostgreSQL persistence");
 
             savedTask.Should().NotBeNull();
             savedTask!.Id.Should().BeGreaterThan(0);
@@ -91,12 +93,10 @@ public class AnachronicleDbContextTests : IDisposable
         int taskId;
         await using (var context = CreateContext())
         {
-            await context.Database.MigrateAsync();
-
             var task = new TaskRecord
             {
                 Title = "Task to delete",
-                Objective = "Verify cascade delete",
+                Objective = "Verify cascade delete in PostgreSQL",
                 Todos =
                 [
                     new() { Description = "Todo 1", OrderIndex = 0 },
@@ -135,12 +135,10 @@ public class AnachronicleDbContextTests : IDisposable
 
         await using (var context = CreateContext())
         {
-            await context.Database.MigrateAsync();
-
             var parent = new TaskRecord
             {
                 Title = "Parent Task",
-                Objective = "Super-task"
+                Objective = "Super-task in PostgreSQL"
             };
             context.Tasks.Add(parent);
             await context.SaveChangesAsync();
@@ -149,7 +147,7 @@ public class AnachronicleDbContextTests : IDisposable
             var child = new TaskRecord
             {
                 Title = "Child Task",
-                Objective = "Sub-task",
+                Objective = "Sub-task in PostgreSQL",
                 ParentTaskId = parentId
             };
             context.Tasks.Add(child);
@@ -175,10 +173,5 @@ public class AnachronicleDbContextTests : IDisposable
             childWithParent!.ParentTask.Should().NotBeNull();
             childWithParent.ParentTask!.Id.Should().Be(parentId);
         }
-    }
-
-    public void Dispose()
-    {
-        _connection.Dispose();
     }
 }

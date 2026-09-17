@@ -20,7 +20,7 @@ public interface IApiHealthService
 /// <param name="Status">Overall health status string.</param>
 /// <param name="Version">API version string.</param>
 /// <param name="Server">Server name identifier.</param>
-/// <param name="DatabaseHealthy">Whether the backend SQLite database is reported as healthy.</param>
+/// <param name="DatabaseHealthy">Whether the backend PostgreSQL database is reported as healthy.</param>
 /// <param name="McpTransport">Transport type configured for the MCP server.</param>
 /// <param name="TimestampUtc">Timestamp (UTC) of the health response.</param>
 /// <param name="ErrorMessage">Error message if connectivity failed.</param>
