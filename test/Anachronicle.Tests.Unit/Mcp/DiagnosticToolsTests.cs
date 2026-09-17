@@ -1,9 +1,12 @@
-namespace Anachronicle.Tests.Unit.Mcp;
-
 using Anachronicle.Api.Mcp.Tools;
 using FluentAssertions;
 using Xunit;
 
+namespace Anachronicle.Tests.Unit.Mcp;
+
+/// <summary>
+/// Unit tests verifying diagnostic MCP tool behavior.
+/// </summary>
 public class DiagnosticToolsTests
 {
     [Fact]

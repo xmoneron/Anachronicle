@@ -1,5 +1,3 @@
-namespace Anachronicle.Tests.Integration.Infrastructure;
-
 using Anachronicle.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -8,6 +6,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+namespace Anachronicle.Tests.Integration.Infrastructure;
+
+/// <summary>
+/// Custom test application factory setting up an isolated in-memory SQLite database for integration testing.
+/// </summary>
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private SqliteConnection? _sqliteConnection;

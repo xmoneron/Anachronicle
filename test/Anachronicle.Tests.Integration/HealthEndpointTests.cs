@@ -1,11 +1,14 @@
-namespace Anachronicle.Tests.Integration;
-
 using System.Net;
 using System.Text.Json;
 using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
 using Xunit;
 
+namespace Anachronicle.Tests.Integration;
+
+/// <summary>
+/// Integration tests verifying the health check endpoints and database status reports.
+/// </summary>
 public class HealthEndpointIntegrationTests : IClassFixture<CustomWebApplicationFactory>
 {
     private readonly HttpClient _client;

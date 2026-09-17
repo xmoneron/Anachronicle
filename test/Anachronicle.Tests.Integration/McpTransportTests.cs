@@ -1,10 +1,13 @@
-namespace Anachronicle.Tests.Integration;
-
 using System.Net;
 using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
 using Xunit;
 
+namespace Anachronicle.Tests.Integration;
+
+/// <summary>
+/// Integration tests verifying the Model Context Protocol (MCP) transport endpoints.
+/// </summary>
 public class McpTransportIntegrationTests : IClassFixture<CustomWebApplicationFactory>
 {
     private readonly HttpClient _client;

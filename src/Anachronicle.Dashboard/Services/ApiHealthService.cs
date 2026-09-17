@@ -1,20 +1,29 @@
-namespace Anachronicle.Dashboard.Services;
-
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 
+namespace Anachronicle.Dashboard.Services;
+
+/// <summary>
+/// Implementation of <see cref="IApiHealthService"/> that calls the Anachronicle API health endpoint over HTTP.
+/// </summary>
 public class ApiHealthService : IApiHealthService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<ApiHealthService> _logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ApiHealthService"/> class.
+    /// </summary>
+    /// <param name="httpClient">Configured HTTP client for the Anachronicle API base address.</param>
+    /// <param name="logger">Logger instance.</param>
     public ApiHealthService(HttpClient httpClient, ILogger<ApiHealthService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
     }
 
+    /// <inheritdoc />
     public async Task<ApiHealthViewModel> CheckHealthAsync(CancellationToken cancellationToken = default)
     {
         try
