@@ -1,0 +1,35 @@
+# Anachronicle — User Stories Index
+
+This directory maintains the source of truth for Anachronicle functional requirements and specifications. Each User Story represents an incremental capability that can be refined and split into one or more GitHub Issues.
+
+---
+
+## 1. Validated Use Cases (UC)
+
+| ID | Title | Scenario Flow | Key Roles |
+|---|---|---|---|
+| **UC-01** | Multi-IDE Hand-off | Investigation in VS Code ➡️ Implementation in Visual Studio ➡️ PR generation in VS Code | Agent (Analysis) ➡️ Human + Agent (Dev) ➡️ Agent (PR) |
+| **UC-02** | Analysis + Human Action | Code audit ➡️ Human needs to send a summary email ➡️ Action checked in Blazor | Agent (Report) ➡️ Human (Email) ➡️ Human (UI check) |
+| **UC-03** | Priority Interrupt | Working on Feature A ➡️ Critical bug arrives ➡️ Task A paused, Task B handled, Task A resumed | Human / Agent |
+| **UC-04** | Morning Standup Preparation | Morning arrival ➡️ Automated summary of yesterday's completed items + today's pending actions | Agent / Blazor UI |
+
+---
+
+## 2. User Stories Catalog
+
+| ID | File | Title | Status | Linked UCs |
+|---|---|---|---|---|
+| **US-01** | [`US-01-task-initialization.md`](./US-01-task-initialization.md) | Task Initialization & Context Capture | `Refining` | UC-01, UC-02, UC-03 |
+| **US-02** | [`US-02-cross-agent-handoff.md`](./US-02-cross-agent-handoff.md) | Cross-Agent Context Resumption & Hand-off | `Draft` | UC-01 |
+| **US-03** | [`US-03-live-progress-tracking.md`](./US-03-live-progress-tracking.md) | Live Progress Tracking & Journaling | `Draft` | UC-01, UC-02 |
+| **US-04** | [`US-04-blazor-dashboard-fallback.md`](./US-04-blazor-dashboard-fallback.md) | Blazor Dashboard & Human Fallback | `Draft` | UC-02 |
+| **US-05** | [`US-05-daily-standup-summary.md`](./US-05-daily-standup-summary.md) | Automated Daily Standup Summary | `Draft` | UC-04 |
+
+---
+
+## Lifecycle of a User Story
+1. `Draft`: Initial concept and high-level acceptance criteria formulated.
+2. `Refining`: Technical design explored via `architecture-discovery`.
+3. `ReadyForIssue`: Specifications complete, ready to generate one or more GitHub issues.
+4. `InDevelopment`: Associated issues are being implemented via `issue-workflow`.
+5. `Completed`: All acceptance criteria and integration tests verified.
