@@ -30,6 +30,7 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 .artifacts/
+.dotnet/
 
 # MSTest / NUnit / xUnit
 [Tt]est[Rr]esult*/

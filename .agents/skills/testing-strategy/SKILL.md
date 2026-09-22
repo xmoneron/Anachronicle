@@ -45,4 +45,4 @@ Avoid testing glue code or frequently changing elements.
 - Test framework: xUnit
 - Assertions: FluentAssertions (recommended)
 - Mocking: NSubstitute or Moq (when needed)
-- Command: `dotnet test`
+- Command: `DOTNET_CLI_HOME=.dotnet dotnet test` *(Note: always prefix with `DOTNET_CLI_HOME=.dotnet` in the execution sandbox)*

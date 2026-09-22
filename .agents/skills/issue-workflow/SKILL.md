@@ -39,13 +39,13 @@ This workflow defines the complete development cycle starting from a GitHub issu
 
 1. Implement **only** according to the approved plan
 2. Follow project conventions and architecture
-3. Verify compilation: `dotnet build`
+3. Verify compilation: `DOTNET_CLI_HOME=.dotnet dotnet build`
 4. If a deviation from the plan is needed, **STOP and inform the user**
 
 ## Phase 4 — Tests & Verification
 
 1. Write unit tests (TU) and integration tests (TI)
-2. Run the test suite: `dotnet test`
+2. Run the test suite: `DOTNET_CLI_HOME=.dotnet dotnet test`
 3. Verify full build
 4. Produce a walkthrough of changes (artifact)
 5. Report results to the user

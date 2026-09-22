@@ -66,10 +66,16 @@ All code and configuration changes are driven by a validated **GitHub Issue**.
 
 ### Commands
 
-- Build: `dotnet build`
-- Format check: `dotnet format --verify-no-changes`
-- Test: `dotnet test`
-- Run API: `dotnet run --project src/Anachronicle.Api`
+> **Important — Execution Sandbox & DOTNET_CLI_HOME**:
+> The execution sandbox restricts access to `$HOME` (`/Users/xavier`). Running unconfigured `dotnet` commands fails with:
+> `Impossible de déterminer le répertoire de base de l'utilisateur. Définissez la variable d'environnement 'DOTNET_CLI_HOME' pour spécifier le répertoire à utiliser.`
+> - **Never** set `DOTNET_CLI_HOME=/Users/xavier` (or any path outside the workspace), as it will be blocked by the sandbox.
+> - **Always** prefix every `dotnet` command with `DOTNET_CLI_HOME=.dotnet` (or `DOTNET_CLI_HOME="$(pwd)/.dotnet"`).
+
+- Build: `DOTNET_CLI_HOME=.dotnet dotnet build`
+- Format check: `DOTNET_CLI_HOME=.dotnet dotnet format --verify-no-changes`
+- Test: `DOTNET_CLI_HOME=.dotnet dotnet test`
+- Run API: `DOTNET_CLI_HOME=.dotnet dotnet run --project src/Anachronicle.Api`
 
 ## Code Style & Conventions
 
@@ -83,5 +89,5 @@ All code and configuration changes are driven by a validated **GitHub Issue**.
 - **High-Performance Logging**:
   - Direct unoptimized logging calls (`_logger.LogInformation(...)`, `_logger.LogWarning(...)`) are prohibited in production assemblies. Use `[LoggerMessage]` source generator partial extension methods (`CA1848`) in dedicated `LogExtensions` classes to guarantee zero-allocation logging.
 - **Mandatory Verification**:
-  - Agents must always execute `dotnet format --verify-no-changes` alongside `dotnet build` and `dotnet test` to verify that all code style, formatting, and analyzer rules pass without changes.
+  - Agents must always execute `DOTNET_CLI_HOME=.dotnet dotnet format --verify-no-changes` alongside `DOTNET_CLI_HOME=.dotnet dotnet build` and `DOTNET_CLI_HOME=.dotnet dotnet test` to verify that all code style, formatting, and analyzer rules pass without changes.
 

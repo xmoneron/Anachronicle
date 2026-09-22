@@ -1,4 +1,8 @@
+using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
+using Anachronicle.Api.Common.Behaviors;
 using Anachronicle.Api.Infrastructure.Persistence;
+using FluentValidation;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +29,11 @@ builder.Services.AddDbContext<AnachronicleDbContext>(options =>
 {
     options.UseNpgsql(connectionString);
 });
+
+// Mediator, Pipeline Behaviors & FluentValidation
+builder.Services.AddMediator();
+builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddValidatorsFromAssemblyContaining<TaskInitializeCommandValidator>();
 
 // MCP Server registration
 builder.Services

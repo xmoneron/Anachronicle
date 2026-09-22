@@ -1,0 +1,75 @@
+using System.Text.Json;
+using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
+using Anachronicle.Api.Common.Results;
+using Anachronicle.Api.Mcp.Tools;
+using FluentAssertions;
+using Mediator;
+using ModelContextProtocol.Protocol;
+using NSubstitute;
+using Xunit;
+
+namespace Anachronicle.Tests.Unit.Mcp;
+
+/// <summary>
+/// Unit tests verifying that <see cref="TaskTools"/> delegates to <see cref="IMediator"/> and adapts <see cref="Result{TaskInitializeResult}"/> into <see cref="CallToolResult"/>.
+/// </summary>
+public class TaskToolsTests
+{
+    private readonly IMediator _mediator = Substitute.For<IMediator>();
+
+    [Fact]
+    public async Task InitializeTask_WhenMediatorSucceeds_ReturnsSuccessCallToolResult()
+    {
+        // Arrange
+        var command = new TaskInitializeCommand(Title: "Task", Objective: "DoD");
+        var expectedResult = new TaskInitializeResult(
+            TaskId: "TSK-1",
+            Title: "Task",
+            Type: "Development",
+            Status: "Open",
+            TodoCount: 0,
+            CreatedAtUtc: DateTimeOffset.UtcNow,
+            Message: "Success");
+
+        _mediator.Send(command, Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromResult(Result<TaskInitializeResult>.Success(expectedResult)));
+
+        var tools = new TaskTools(_mediator);
+
+        // Act
+        var result = await tools.InitializeTask(command);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.IsError.Should().BeFalse();
+        result.StructuredContent.Should().NotBeNull();
+        var deserialized = JsonSerializer.Deserialize<TaskInitializeResult>(result.StructuredContent!.Value.GetRawText());
+        deserialized.Should().Be(expectedResult);
+        result.Content.Should().ContainSingle();
+        result.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Be("Success");
+    }
+
+    [Fact]
+    public async Task InitializeTask_WhenMediatorFails_ReturnsErrorCallToolResult()
+    {
+        // Arrange
+        var command = new TaskInitializeCommand(Title: "", Objective: "");
+        var error = Error.Validation("Task.ValidationFailed", "Title is required");
+
+        _mediator.Send(command, Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromResult(Result<TaskInitializeResult>.Failure(error)));
+
+        var tools = new TaskTools(_mediator);
+
+        // Act
+        var result = await tools.InitializeTask(command);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.IsError.Should().BeTrue();
+        result.Content.Should().ContainSingle();
+        result.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Be("Title is required");
+    }
+}
