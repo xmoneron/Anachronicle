@@ -27,6 +27,15 @@ This directory maintains the source of truth for Anachronicle functional require
 
 ---
 
+## 3. Technical Stories (Cleanup & Refactoring)
+
+| ID | File | Title | Status |
+|---|---|---|---|
+| **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Draft` |
+| **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Draft` |
+
+---
+
 ## Lifecycle of a User Story
 1. `Draft`: Initial concept and high-level acceptance criteria formulated via `functional-discovery`.
 2. `Refining`: Contract-first C# design explored via `dev-arch` (`.ai/us-xx/arch.md`).
