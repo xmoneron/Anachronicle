@@ -40,4 +40,22 @@ public static partial class LogExtensions
     /// </summary>
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Failed to broadcast TaskCreated event for task {TaskId} to SignalR clients.")]
     public static partial void TaskCreatedBroadcastFailed(this ILogger logger, string taskId, Exception exception);
+
+    /// <summary>
+    /// Logs an informational message when active task summaries are retrieved.
+    /// </summary>
+    [LoggerMessage(EventId = 8, Level = LogLevel.Information, Message = "Retrieved {TaskCount} active task summaries from database.")]
+    public static partial void ActiveTaskSummariesRetrieved(this ILogger logger, int taskCount);
+
+    /// <summary>
+    /// Logs an informational message when a task detail record is retrieved.
+    /// </summary>
+    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Retrieved full detail for task {TaskId}.")]
+    public static partial void TaskDetailRetrieved(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs an informational message when a requested task identifier is not found.
+    /// </summary>
+    [LoggerMessage(EventId = 10, Level = LogLevel.Information, Message = "Task {TaskId} was not found.")]
+    public static partial void TaskNotFound(this ILogger logger, string taskId);
 }

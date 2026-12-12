@@ -1,6 +1,9 @@
 using Anachronicle.Api.Common.Results;
+using Anachronicle.Api.Domain.Parsing;
+using Anachronicle.Api.Infrastructure.Logging;
 using Anachronicle.Api.Infrastructure.Persistence;
 using Mediator;
+using Microsoft.EntityFrameworkCore;
 
 namespace Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 
@@ -30,11 +33,32 @@ public class GetTaskByIdQueryHandler : IQueryHandler<GetTaskByIdQuery, Result<Ta
     /// </summary>
     /// <param name="query">The query containing the task identifier.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>A result containing the task detail DTO, or a not found error if the task does not exist.</returns>
-    public ValueTask<Result<TaskDetailDto>> Handle(
+    /// <returns>A result containing the task detail DTO, or a validation/not-found error.</returns>
+    public async ValueTask<Result<TaskDetailDto>> Handle(
         GetTaskByIdQuery query,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        if (!TaskIdParser.TryParse(query.TaskId, out var numericId))
+        {
+            return Error.Validation(
+                "Validation.Failed",
+                $"Invalid task identifier format '{query.TaskId}'. Expected formats such as 'TSK-1', '#1', or '1'.");
+        }
+
+        var dto = await _dbContext.Tasks
+            .AsNoTracking()
+            .Where(t => t.Id == numericId)
+            .Select(TaskDetailProjections.ToDetailDto)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (dto is null)
+        {
+            _logger.TaskNotFound(query.TaskId);
+            return Error.NotFound("Task.NotFound", $"Task '{query.TaskId}' was not found.");
+        }
+
+        _logger.TaskDetailRetrieved(dto.TaskId);
+
+        return Result<TaskDetailDto>.Success(dto);
     }
 }
