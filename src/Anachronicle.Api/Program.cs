@@ -49,6 +49,12 @@ builder.Services
             Name = "Anachronicle",
             Version = "0.1.0"
         };
+        options.ServerInstructions =
+            "Anachronicle tracks persistent task context across AI agents. " +
+            "Use task_list_active to find work, then task_get for full context and todo [#id] values. " +
+            "Log detailed decisions or investigation traces via task_add_note and cite them in ContextSummary as [note #id]. " +
+            "Keep ContextSummary concise and pass lastKnownUpdatedAtUtc (from task_get) to task_update_context to avoid overwriting concurrent updates. " +
+            "Only call task_list_notes (paginated with limit/offset) when you need detailed history beyond ContextSummary.";
     })
     .WithHttpTransport()
     .WithToolsFromAssembly();

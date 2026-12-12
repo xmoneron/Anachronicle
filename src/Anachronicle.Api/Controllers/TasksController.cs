@@ -69,9 +69,13 @@ public class TasksController : ControllerBase
     [ProducesResponseType(typeof(TaskNotesDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public Task<IActionResult> GetTaskNotes(
+    public async Task<IActionResult> GetTaskNotes(
         string taskId,
         [FromQuery] int? limit = null,
         [FromQuery] int? offset = null,
-        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _mediator.Send(new GetTaskNotesQuery(taskId, limit, offset), cancellationToken);
+        return result.ToActionResult(this);
+    }
 }

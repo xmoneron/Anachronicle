@@ -94,4 +94,16 @@ public static partial class LogExtensions
     /// </summary>
     [LoggerMessage(EventId = 16, Level = LogLevel.Information, Message = "Updated context summary for task {TaskId} ({ContextLength} chars).")]
     public static partial void TaskContextUpdated(this ILogger logger, string taskId, int contextLength);
+
+    /// <summary>
+    /// Logs an informational message when a chronological progress note is appended to a task.
+    /// </summary>
+    [LoggerMessage(EventId = 17, Level = LogLevel.Information, Message = "Added note {NoteId} to task {TaskId} by {Author}.")]
+    public static partial void TaskNoteAdded(this ILogger logger, int noteId, string taskId, string author);
+
+    /// <summary>
+    /// Logs an informational message when chronological task notes are retrieved.
+    /// </summary>
+    [LoggerMessage(EventId = 18, Level = LogLevel.Information, Message = "Retrieved {ReturnedCount} of {TotalCount} notes for task {TaskId}.")]
+    public static partial void TaskNotesRetrieved(this ILogger logger, string taskId, int returnedCount, int totalCount);
 }

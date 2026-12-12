@@ -1,3 +1,4 @@
+using Anachronicle.Api.Application.Tasks.Validation;
 using FluentValidation;
 
 namespace Anachronicle.Api.Application.Tasks.Commands.AddTaskNote;
@@ -12,5 +13,14 @@ public class AddTaskNoteCommandValidator : AbstractValidator<AddTaskNoteCommand>
     /// </summary>
     public AddTaskNoteCommandValidator()
     {
+        RuleFor(x => x.TaskId).MustBeValidTaskId();
+
+        RuleFor(x => x.Content)
+            .NotEmpty()
+            .WithMessage("Note content is required and cannot be empty.");
+
+        RuleFor(x => x.Author)
+            .Must(author => string.IsNullOrWhiteSpace(author) || author.Trim().Length <= 100)
+            .WithMessage("Author name cannot exceed 100 characters.");
     }
 }
