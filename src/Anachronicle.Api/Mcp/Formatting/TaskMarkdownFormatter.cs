@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Anachronicle.Api.Application.Tasks.Commands.AddTaskNote;
 using Anachronicle.Api.Application.Tasks.Commands.AddTodo;
 using Anachronicle.Api.Application.Tasks.Commands.UpdateTaskContext;
@@ -24,98 +23,158 @@ public sealed class TaskMarkdownFormatter : ITaskMarkdownFormatter
             return "No active tasks.";
         }
 
-        var sb = new StringBuilder();
-        sb.AppendLine($"# Active Tasks ({tasks.Count})");
-
-        foreach (var task in tasks)
-        {
-            var parentPart = string.IsNullOrWhiteSpace(task.ParentTaskId)
-                ? string.Empty
-                : $", parent: {task.ParentTaskId}";
-
-            var updated = task.UpdatedAtUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm'Z'", CultureInfo.InvariantCulture);
-
-            sb.AppendLine($"- **{task.TaskId}** [{task.Status} | {task.Type}] {task.Title} ({task.CompletedTodosCount}/{task.TotalTodosCount} todos{parentPart}, updated: {updated})");
-        }
-
-        return sb.ToString().TrimEnd();
+        return new MarkdownBuilder()
+            .Heading(1, $"Active Tasks ({tasks.Count})")
+            .Bullets(tasks, FormatActiveSummaryLine)
+            .Build();
     }
 
     /// <inheritdoc />
     public string FormatTaskDetail(TaskDetailDto task)
     {
-        var sb = new StringBuilder();
-        sb.AppendLine($"# {task.TaskId}: {task.Title}");
-        sb.AppendLine($"- **Status**: {task.Status} | **Type**: {task.Type}");
+        var builder = new MarkdownBuilder(256 + (task.ContextSummary?.Length ?? 0))
+            .Heading(1, $"{task.TaskId}: {task.Title}");
 
-        var created = task.CreatedAtUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm'Z'", CultureInfo.InvariantCulture);
-        var updated = task.UpdatedAtUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm'Z'", CultureInfo.InvariantCulture);
-        var completedPart = task.CompletedAtUtc.HasValue
-            ? $" | **Completed**: {task.CompletedAtUtc.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm'Z'", CultureInfo.InvariantCulture)}"
-            : string.Empty;
+        AppendMetadata(builder, task);
 
-        sb.AppendLine($"- **Created**: {created} | **Updated**: {updated}{completedPart}");
-
-        if (task.ParentTask is not null)
-        {
-            sb.AppendLine($"- **Parent**: {task.ParentTask.TaskId} [{task.ParentTask.Status}] {task.ParentTask.Title}");
-        }
-
-        sb.AppendLine();
-        sb.AppendLine("## Objective");
-        sb.AppendLine(task.Objective);
+        builder
+            .Section("Objective")
+            .Line(task.Objective);
 
         if (!string.IsNullOrWhiteSpace(task.ContextSummary))
         {
-            sb.AppendLine();
-            sb.AppendLine("## Context");
-            sb.AppendLine(task.ContextSummary);
+            builder
+                .Section("Context")
+                .Line(task.ContextSummary);
         }
 
-        sb.AppendLine();
-        var completedTodos = task.Todos.Count(t => t.IsCompleted);
-        sb.AppendLine($"## Todos ({completedTodos}/{task.Todos.Count})");
-        if (task.Todos.Count == 0)
-        {
-            sb.AppendLine("_None_");
-        }
-        else
-        {
-            foreach (var todo in task.Todos)
-            {
-                var checkbox = todo.IsCompleted ? "x" : " ";
-                sb.AppendLine($"- [{checkbox}] {todo.Description}");
-            }
-        }
+        AppendTodos(builder, task);
+        AppendSubTasks(builder, task);
 
-        if (task.SubTasks.Count > 0)
-        {
-            sb.AppendLine();
-            sb.AppendLine($"## Sub-tasks ({task.SubTasks.Count})");
-            foreach (var subTask in task.SubTasks)
-            {
-                sb.AppendLine($"- **{subTask.TaskId}** [{subTask.Status}] {subTask.Title}");
-            }
-        }
-
-        return sb.ToString().TrimEnd();
+        return builder.Build();
     }
 
     /// <inheritdoc />
-    public string FormatTaskNotes(TaskNotesDto notes) => throw new NotImplementedException();
+    public string FormatTaskNotes(TaskNotesDto notes)
+    {
+        if (notes.Notes.Count == 0)
+        {
+            return notes.TotalCount == 0
+                ? $"No notes recorded for {notes.TaskId}."
+                : $"No notes in this page for {notes.TaskId} (total: {notes.TotalCount}).";
+        }
+
+        var builder = new MarkdownBuilder()
+            .Heading(1, $"Notes for {notes.TaskId} (showing {notes.Notes.Count} of {notes.TotalCount})");
+
+        foreach (var note in notes.Notes)
+        {
+            builder
+                .Section($"[#{note.Id}] {FormatIso8601Utc(note.CreatedAtUtc)} — {note.Author}")
+                .Line(note.Content);
+        }
+
+        if (notes.HasMore)
+        {
+            builder
+                .BlankLine()
+                .Line("_More older notes available (increase offset to paginate)._");
+        }
+
+        return builder.Build();
+    }
 
     /// <inheritdoc />
-    public string FormatTodoUpdated(UpdateTodoResult result) => throw new NotImplementedException();
+    public string FormatTodoUpdated(UpdateTodoResult result)
+    {
+        var state = result.IsCompleted ? "completed" : "pending";
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"Updated todo [#{result.TodoId}] on **{result.TaskId}** to **{state}**: {result.Description} (updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
+    }
 
     /// <inheritdoc />
-    public string FormatTodoAdded(AddTodoResult result) => throw new NotImplementedException();
+    public string FormatTodoAdded(AddTodoResult result) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Added todo [#{result.TodoId}] to **{result.TaskId}** (order: {result.OrderIndex}): {result.Description} (updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
 
     /// <inheritdoc />
-    public string FormatStatusUpdated(UpdateTaskStatusResult result) => throw new NotImplementedException();
+    public string FormatStatusUpdated(UpdateTaskStatusResult result)
+    {
+        var completedPart = result.CompletedAtUtc.HasValue
+            ? string.Create(CultureInfo.InvariantCulture, $", completed: {result.CompletedAtUtc.Value.UtcDateTime:O}")
+            : string.Empty;
+
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"Updated **{result.TaskId}** status: {result.PreviousStatus} -> **{result.Status}** (updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}{completedPart}).");
+    }
 
     /// <inheritdoc />
-    public string FormatContextUpdated(UpdateTaskContextResult result) => throw new NotImplementedException();
+    public string FormatContextUpdated(UpdateTaskContextResult result) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Updated **{result.TaskId}** context ({result.ContextLength} chars; previous: {result.PreviousUpdatedAtUtc.UtcDateTime:O}, updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
 
     /// <inheritdoc />
-    public string FormatNoteAdded(AddTaskNoteResult result) => throw new NotImplementedException();
+    public string FormatNoteAdded(AddTaskNoteResult result) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Added note [#{result.NoteId}] to **{result.TaskId}** by {result.Author} (created: {result.CreatedAtUtc.UtcDateTime:O}, updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
+
+    private static string FormatActiveSummaryLine(ActiveTaskSummaryDto task)
+    {
+        var parentPart = string.IsNullOrWhiteSpace(task.ParentTaskId)
+            ? string.Empty
+            : $", parent: {task.ParentTaskId}";
+
+        return $"**{task.TaskId}** [{task.Status} | {task.Type}] {task.Title} ({task.CompletedTodosCount}/{task.TotalTodosCount} todos{parentPart}, updated: {FormatIso8601Utc(task.UpdatedAtUtc)})";
+    }
+
+    private static void AppendMetadata(MarkdownBuilder builder, TaskDetailDto task)
+    {
+        var completedPart = task.CompletedAtUtc.HasValue
+            ? $" | **Completed**: {FormatIso8601Utc(task.CompletedAtUtc.Value)}"
+            : string.Empty;
+
+        builder
+            .Bullet($"**Status**: {task.Status} | **Type**: {task.Type}")
+            .Bullet($"**Created**: {FormatIso8601Utc(task.CreatedAtUtc)} | **Updated**: {FormatIso8601Utc(task.UpdatedAtUtc)}{completedPart}")
+            .Bullet($"**Notes**: {task.NotesCount}");
+
+        if (task.ParentTask is not null)
+        {
+            builder.Bullet($"**Parent**: {task.ParentTask.TaskId} [{task.ParentTask.Status}] {task.ParentTask.Title}");
+        }
+    }
+
+    private static void AppendTodos(MarkdownBuilder builder, TaskDetailDto task)
+    {
+        var completedTodos = task.Todos.Count(t => t.IsCompleted);
+        builder.Section($"Todos ({completedTodos}/{task.Todos.Count})");
+
+        if (task.Todos.Count == 0)
+        {
+            builder.Line("_None_");
+            return;
+        }
+
+        builder.Checkboxes(task.Todos, t => t.IsCompleted, t => $"{t.Description} [#{t.Id}]");
+    }
+
+    private static void AppendSubTasks(MarkdownBuilder builder, TaskDetailDto task)
+    {
+        if (task.SubTasks.Count == 0)
+        {
+            return;
+        }
+
+        builder
+            .Section($"Sub-tasks ({task.SubTasks.Count})")
+            .Bullets(task.SubTasks, st => $"**{st.TaskId}** [{st.Status}] {st.Title}");
+    }
+
+    private static string FormatIso8601Utc(DateTimeOffset timestamp) =>
+        timestamp.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
 }
