@@ -103,7 +103,7 @@
                         }
                         else
                         {
-                            <div class="text-xs text-slate-300 leading-relaxed space-y-2.5 [&_h1]:text-sm [&_h1]:font-bold [&_h1]:text-slate-100 [&_h2]:text-xs [&_h2]:font-bold [&_h2]:text-cyan-300 [&_h2]:uppercase [&_h2]:tracking-wider [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:text-slate-200 [&_code]:font-mono [&_code]:text-[11px] [&_code]:text-cyan-300 [&_code]:bg-slate-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-slate-800 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_a]:text-cyan-400 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:text-left [&_th]:border-b [&_th]:border-slate-700 [&_th]:py-1 [&_td]:border-b [&_td]:border-slate-800/80 [&_td]:py-1">
+                            <div class="@MarkdownProseClasses">
                                 @((MarkupString)MarkdownRenderer.ToSafeHtml(Task.ContextSummary))
                             </div>
                         }
@@ -116,6 +116,54 @@
                                      CompletedCount="@CompletedTodosCount"
                                      TotalCount="@Task.Todos.Count" />
                         <TodoChecklistView Todos="@Task.Todos" />
+                    </div>
+
+                    <!-- Journal d'activité (notes en lecture seule) -->
+                    <div class="bg-slate-950/40 rounded-xl p-4 border border-slate-800/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500 font-mono uppercase text-[10px] tracking-wider">
+                                Journal d'activité (@(NotesTotalCount > 0 ? NotesTotalCount : Task.NotesCount))
+                            </span>
+                            @if (HasMoreNotes)
+                            {
+                                <button type="button"
+                                        class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 disabled:opacity-50 transition cursor-pointer"
+                                        disabled="@IsLoadingMoreNotes"
+                                        @onclick="LoadMoreNotesAsync">
+                                    @(IsLoadingMoreNotes ? "Chargement..." : "Charger les notes plus anciennes")
+                                </button>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(NotesErrorMessage))
+                        {
+                            <p class="text-xs text-rose-400">@NotesErrorMessage</p>
+                        }
+
+                        @if (Notes.Count == 0 && string.IsNullOrWhiteSpace(NotesErrorMessage))
+                        {
+                            <p class="text-xs text-slate-500 italic">Aucune note d'activité enregistrée.</p>
+                        }
+                        else if (Notes.Count > 0)
+                        {
+                            <div class="space-y-2.5">
+                                @foreach (var note in Notes)
+                                {
+                                    <div @key="note.Id" class="p-3 rounded-lg bg-slate-900/90 border border-slate-800/80 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-cyan-400">[#@note.Id]</span>
+                                                <span class="text-slate-200 font-semibold">@note.Author</span>
+                                            </div>
+                                            <span>@note.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <div class="@MarkdownProseClasses">
+                                            @((MarkupString)MarkdownRenderer.ToSafeHtml(note.Content))
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
                     </div>
 
                     <!-- Sous-tâches -->
@@ -186,6 +234,45 @@
     [Parameter]
     public EventCallback<string> OnSelectTask { get; set; }
 
+    /// <summary>
+    /// Gets or sets the chronological activity notes displayed in read-only mode.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<TaskNoteViewModel> Notes { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the total number of notes available for the task.
+    /// </summary>
+    [Parameter]
+    public int NotesTotalCount { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether older notes can be loaded.
+    /// </summary>
+    [Parameter]
+    public bool HasMoreNotes { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether older notes are currently being loaded.
+    /// </summary>
+    [Parameter]
+    public bool IsLoadingMoreNotes { get; set; }
+
+    /// <summary>
+    /// Gets or sets an optional error message when loading notes failed.
+    /// </summary>
+    [Parameter]
+    public string? NotesErrorMessage { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback invoked when the user requests older activity notes.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnLoadMoreNotes { get; set; }
+
+    private const string MarkdownProseClasses =
+        "text-xs text-slate-300 leading-relaxed space-y-2.5 [&_h1]:text-sm [&_h1]:font-bold [&_h1]:text-slate-100 [&_h2]:text-xs [&_h2]:font-bold [&_h2]:text-cyan-300 [&_h2]:uppercase [&_h2]:tracking-wider [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:text-slate-200 [&_code]:font-mono [&_code]:text-[11px] [&_code]:text-cyan-300 [&_code]:bg-slate-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-slate-900 [&_pre]:p-3 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-slate-800 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_a]:text-cyan-400 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:text-left [&_th]:border-b [&_th]:border-slate-700 [&_th]:py-1 [&_td]:border-b [&_td]:border-slate-800/80 [&_td]:py-1";
+
     private ElementReference _dialogRef;
     private bool _wasOpen;
 
@@ -212,6 +299,8 @@
     private Task CloseAsync() => OnClose.InvokeAsync();
 
     private Task SelectTaskAsync(string taskId) => OnSelectTask.InvokeAsync(taskId);
+
+    private Task LoadMoreNotesAsync() => OnLoadMoreNotes.InvokeAsync();
 
     private Task HandleKeyDownAsync(KeyboardEventArgs args)
     {
