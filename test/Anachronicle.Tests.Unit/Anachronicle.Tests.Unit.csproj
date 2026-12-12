@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Anachronicle.Api\Anachronicle.Api.csproj" />
+    <ProjectReference Include="..\..\src\Anachronicle.Dashboard\Anachronicle.Dashboard.csproj" />
   </ItemGroup>
 
 </Project>

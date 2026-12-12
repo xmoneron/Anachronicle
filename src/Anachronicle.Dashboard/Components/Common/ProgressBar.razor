@@ -1,0 +1,53 @@
+@namespace Anachronicle.Dashboard.Components.Common
+
+<div class="space-y-1.5">
+    <div class="flex items-center justify-between text-xs font-mono">
+        <span class="text-slate-400 uppercase tracking-wider">Todos</span>
+        <span class="text-slate-300 font-medium">
+            @CompletedCount / @TotalCount
+            <span class="text-slate-500 ml-1">(@ClampedPercentage%)</span>
+        </span>
+    </div>
+    <div class="h-2 w-full bg-slate-950/80 rounded-full overflow-hidden border border-slate-800">
+        <div class="h-full rounded-full transition-all duration-300 @GetBarColorClasses()"
+             style="width: @(ClampedPercentage)%;">
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the completion percentage (0-100).
+    /// </summary>
+    [Parameter]
+    public int Percentage { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of completed checklist items.
+    /// </summary>
+    [Parameter]
+    public int CompletedCount { get; set; }
+
+    /// <summary>
+    /// Gets or sets the total number of checklist items.
+    /// </summary>
+    [Parameter]
+    public int TotalCount { get; set; }
+
+    private int ClampedPercentage => Math.Clamp(Percentage, 0, 100);
+
+    private string GetBarColorClasses()
+    {
+        if (ClampedPercentage >= 100)
+        {
+            return "bg-emerald-500";
+        }
+
+        if (ClampedPercentage > 0)
+        {
+            return "bg-cyan-500";
+        }
+
+        return "bg-slate-700";
+    }
+}

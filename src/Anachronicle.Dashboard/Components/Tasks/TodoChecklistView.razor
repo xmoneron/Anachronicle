@@ -1,0 +1,41 @@
+@namespace Anachronicle.Dashboard.Components.Tasks
+
+@if (Todos.Count == 0)
+{
+    <div class="text-xs text-slate-500 italic py-1">
+        Aucun élément de checklist défini.
+    </div>
+}
+else
+{
+    <ul class="space-y-1.5">
+        @foreach (var todo in Todos.OrderBy(t => t.OrderIndex))
+        {
+            <li class="flex items-start gap-2.5 text-xs group">
+                <span class="mt-0.5 flex-shrink-0 flex items-center justify-center w-4 h-4 rounded border @GetCheckboxClasses(todo.IsCompleted)">
+                    @if (todo.IsCompleted)
+                    {
+                        <svg class="w-3 h-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    }
+                </span>
+                <span class="leading-relaxed @(todo.IsCompleted ? "text-slate-500 line-through" : "text-slate-300")">
+                    @todo.Description
+                </span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the collection of checklist items to display.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<TodoItemViewModel> Todos { get; set; } = [];
+
+    private static string GetCheckboxClasses(bool isCompleted) => isCompleted
+        ? "bg-emerald-950/80 border-emerald-700/80"
+        : "bg-slate-900 border-slate-700";
+}

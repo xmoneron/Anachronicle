@@ -1,5 +1,6 @@
 using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 using Anachronicle.Api.Common.Behaviors;
+using Anachronicle.Api.Hubs;
 using Anachronicle.Api.Infrastructure.Persistence;
 using FluentValidation;
 using Mediator;
@@ -7,8 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers & Health Checks
+// Controllers, SignalR & Health Checks
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 builder.Services.AddHealthChecks();
 
 // CORS for Dashboard
@@ -54,6 +56,9 @@ app.UseCors();
 
 // Docker HEALTHCHECK & standard health check
 app.MapHealthChecks("/health");
+
+// SignalR Hub Endpoint
+app.MapHub<TasksHub>("/hubs/tasks");
 
 // MCP Endpoint
 app.MapMcp("/mcp");

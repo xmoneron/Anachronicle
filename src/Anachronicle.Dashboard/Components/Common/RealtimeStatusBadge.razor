@@ -1,0 +1,42 @@
+@namespace Anachronicle.Dashboard.Components.Common
+@using Anachronicle.Dashboard.Services
+
+@if (State == RealtimeConnectionState.Connected)
+{
+    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/80 text-xs font-mono text-cyan-300 shadow-sm"
+         title="Liaison temps réel active (SignalR)">
+        <PulseIndicator Color="cyan" />
+        <span class="font-bold tracking-wider">LIVE</span>
+    </div>
+}
+else if (State == RealtimeConnectionState.Reconnecting)
+{
+    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/50 border border-amber-800 text-xs font-mono text-amber-300"
+         title="Tentative de reconnexion au hub temps réel...">
+        <PulseIndicator Color="amber" />
+        <span class="tracking-wider">RECONNEXION</span>
+    </div>
+}
+else if (State == RealtimeConnectionState.Connecting)
+{
+    <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400">
+        <span class="h-2 w-2 rounded-full bg-slate-500 animate-pulse"></span>
+        <span>CONNEXION...</span>
+    </div>
+}
+else
+{
+    <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900/60 border border-slate-800 text-[11px] font-mono text-slate-500"
+         title="Liaison temps réel déconnectée">
+        <span class="h-2 w-2 rounded-full bg-slate-700"></span>
+        <span>OFFLINE</span>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the current real-time connection state.
+    /// </summary>
+    [Parameter]
+    public RealtimeConnectionState State { get; set; } = RealtimeConnectionState.Disconnected;
+}

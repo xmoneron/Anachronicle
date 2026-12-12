@@ -1,8 +1,11 @@
 using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
+using Anachronicle.Api.Application.Tasks.Events;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
 using FluentAssertions;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
+using NSubstitute;
 using Xunit;
 
 namespace Anachronicle.Tests.Unit.Application;
@@ -22,11 +25,12 @@ public class TaskInitializeCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WithoutTodos_PersistsTaskAndReturnsSuccessResult()
+    public async Task Handle_WithoutTodos_PersistsTaskAndPublishesTaskCreatedEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var handler = new TaskInitializeCommandHandler(dbContext);
+        var mediator = Substitute.For<IMediator>();
+        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
         var command = new TaskInitializeCommand(
             Title: "Unit test task",
             Objective: "Verify handler persistence",
@@ -49,14 +53,21 @@ public class TaskInitializeCommandHandlerTests
         savedTask.Should().NotBeNull();
         savedTask!.Objective.Should().Be("Verify handler persistence");
         savedTask.ContextSummary.Should().Be("Unit context");
+
+        // Assert that TaskCreatedEvent was published strictly with the persisted entity data
+        await mediator.Received(1).Publish(
+            Arg.Is<TaskCreatedEvent>(e => e.Task.TaskId == savedTask.TaskId && e.Task.Title == "Unit test task"),
+            Arg.Any<CancellationToken>()
+        );
     }
 
     [Fact]
-    public async Task Handle_WithTodos_PersistsOrderedTodos()
+    public async Task Handle_WithTodos_PersistsOrderedTodosAndPublishesEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var handler = new TaskInitializeCommandHandler(dbContext);
+        var mediator = Substitute.For<IMediator>();
+        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
         var command = new TaskInitializeCommand(
             Title: "Task with checklist",
             Objective: "Verify todos",
@@ -74,10 +85,15 @@ public class TaskInitializeCommandHandlerTests
         savedTask!.Todos.Should().HaveCount(2);
         savedTask.Todos.Select(t => t.Description).Should().ContainInOrder("Step A", "Step B");
         savedTask.Todos.Select(t => t.OrderIndex).Should().ContainInOrder(0, 1);
+
+        await mediator.Received(1).Publish(
+            Arg.Is<TaskCreatedEvent>(e => e.Task.Todos.Count == 2),
+            Arg.Any<CancellationToken>()
+        );
     }
 
     [Fact]
-    public async Task Handle_WithExistingParentTaskId_LinksParent()
+    public async Task Handle_WithExistingParentTaskId_LinksParentAndPublishesEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
@@ -93,7 +109,8 @@ public class TaskInitializeCommandHandlerTests
         dbContext.Tasks.Add(parentTask);
         await dbContext.SaveChangesAsync();
 
-        var handler = new TaskInitializeCommandHandler(dbContext);
+        var mediator = Substitute.For<IMediator>();
+        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
         var command = new TaskInitializeCommand(
             Title: "Subtask",
             Objective: "Subtask objective",
@@ -108,14 +125,20 @@ public class TaskInitializeCommandHandlerTests
         var savedChild = await dbContext.Tasks.FirstOrDefaultAsync(t => t.Title == "Subtask");
         savedChild.Should().NotBeNull();
         savedChild!.ParentTaskId.Should().Be(parentTask.Id);
+
+        await mediator.Received(1).Publish(
+            Arg.Is<TaskCreatedEvent>(e => e.Task.ParentTaskId == parentTask.TaskId),
+            Arg.Any<CancellationToken>()
+        );
     }
 
     [Fact]
-    public async Task Handle_WithNonExistentParentTaskId_ReturnsNotFoundError()
+    public async Task Handle_WithNonExistentParentTaskId_DoesNotPublishEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var handler = new TaskInitializeCommandHandler(dbContext);
+        var mediator = Substitute.For<IMediator>();
+        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
         var command = new TaskInitializeCommand(
             Title: "Orphan",
             Objective: "Orphan objective",
@@ -128,5 +151,11 @@ public class TaskInitializeCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Should().NotBeNull();
         result.Error!.Code.Should().Be("Task.ParentNotFound");
+
+        // Assert that NO event was published when validation/parent check fails
+        await mediator.DidNotReceive().Publish(
+            Arg.Any<TaskCreatedEvent>(),
+            Arg.Any<CancellationToken>()
+        );
     }
 }

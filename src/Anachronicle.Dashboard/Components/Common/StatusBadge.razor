@@ -1,0 +1,60 @@
+@namespace Anachronicle.Dashboard.Components.Common
+
+@if (!string.IsNullOrWhiteSpace(Type))
+{
+    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider @GetTypeClasses()">
+        @Type
+    </span>
+}
+
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium border @GetStatusClasses()">
+    <span class="h-1.5 w-1.5 rounded-full @GetStatusDotClasses()"></span>
+    @GetFormattedStatus()
+</span>
+
+@code {
+    /// <summary>
+    /// Gets or sets the lifecycle status of the task.
+    /// </summary>
+    [Parameter]
+    public string Status { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the optional classification type of the task.
+    /// </summary>
+    [Parameter]
+    public string? Type { get; set; }
+
+    private string GetFormattedStatus() => Status.Trim() switch
+    {
+        "InProgress" => "IN PROGRESS",
+        var s => s.ToUpperInvariant()
+    };
+
+    private string GetStatusClasses() => Status.Trim().ToLowerInvariant() switch
+    {
+        "open" => "bg-cyan-950/60 text-cyan-400 border-cyan-800",
+        "inprogress" => "bg-cyan-900/40 text-cyan-300 border-cyan-600",
+        "paused" => "bg-amber-950/40 text-amber-300 border-amber-800",
+        "blocked" => "bg-rose-950/50 text-rose-400 border-rose-800",
+        "completed" => "bg-emerald-950/50 text-emerald-400 border-emerald-800",
+        _ => "bg-slate-800/80 text-slate-300 border-slate-700"
+    };
+
+    private string GetStatusDotClasses() => Status.Trim().ToLowerInvariant() switch
+    {
+        "open" => "bg-cyan-400",
+        "inprogress" => "bg-cyan-300 animate-pulse",
+        "paused" => "bg-amber-400",
+        "blocked" => "bg-rose-400",
+        "completed" => "bg-emerald-400",
+        _ => "bg-slate-400"
+    };
+
+    private string GetTypeClasses() => Type?.Trim().ToLowerInvariant() switch
+    {
+        "development" => "bg-indigo-950/60 text-indigo-300 border border-indigo-800/60",
+        "analysis" => "bg-amber-950/40 text-amber-300 border border-amber-800/60",
+        _ => "bg-slate-800 text-slate-300 border border-slate-700"
+    };
+}

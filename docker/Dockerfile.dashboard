@@ -16,7 +16,7 @@ RUN dotnet restore src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj
 # Copy source code and publish
 COPY src/Anachronicle.Dashboard/ src/Anachronicle.Dashboard/
 WORKDIR /source/src/Anachronicle.Dashboard
-RUN dotnet publish -c Release -o /app/publish --no-restore
+RUN dotnet publish -c Release -o /app/publish
 
 # Runtime Stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

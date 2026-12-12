@@ -1,3 +1,5 @@
+using Anachronicle.Api.Application.Tasks.Events;
+using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
 using Anachronicle.Api.Common.Results;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Domain.Parsing;
@@ -13,14 +15,17 @@ namespace Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeCommand, Result<TaskInitializeResult>>
 {
     private readonly AnachronicleDbContext _dbContext;
+    private readonly IMediator _mediator;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskInitializeCommandHandler"/> class.
     /// </summary>
     /// <param name="dbContext">The database context for persistence.</param>
-    public TaskInitializeCommandHandler(AnachronicleDbContext dbContext)
+    /// <param name="mediator">The mediator instance for publishing domain events.</param>
+    public TaskInitializeCommandHandler(AnachronicleDbContext dbContext, IMediator mediator)
     {
         _dbContext = dbContext;
+        _mediator = mediator;
     }
 
     /// <summary>
@@ -85,6 +90,31 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
 
         _dbContext.Tasks.Add(task);
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        var responseDto = new TaskResponseDto(
+            TaskId: task.TaskId,
+            Title: task.Title,
+            Objective: task.Objective,
+            Type: task.Type.ToString(),
+            Status: task.Status.ToString(),
+            ContextSummary: task.ContextSummary,
+            ParentTaskId: task.ParentTaskId.HasValue ? $"TSK-{task.ParentTaskId.Value}" : null,
+            CreatedAtUtc: task.CreatedAtUtc,
+            UpdatedAtUtc: task.UpdatedAtUtc,
+            Todos: task.Todos
+                .OrderBy(t => t.OrderIndex)
+                .Select(t => new TodoItemResponseDto(
+                    Id: t.Id,
+                    OrderIndex: t.OrderIndex,
+                    Description: t.Description,
+                    IsCompleted: t.IsCompleted,
+                    CreatedAtUtc: t.CreatedAtUtc,
+                    CompletedAtUtc: t.CompletedAtUtc
+                ))
+                .ToList()
+        );
+
+        await _mediator.Publish(new TaskCreatedEvent(responseDto, now), cancellationToken);
 
         return new TaskInitializeResult(
             TaskId: task.TaskId,

@@ -14,6 +14,16 @@ builder.Services.AddHttpClient<IApiHealthService, ApiHealthService>(client =>
     client.BaseAddress = new Uri(apiBaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(5);
 });
+builder.Services.AddHttpClient<ITaskService, TaskService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
+// Configure Real-time SignalR Service
+builder.Services.AddSingleton<TaskRealtimeService>();
+builder.Services.AddSingleton<ITaskRealtimeService>(sp => sp.GetRequiredService<TaskRealtimeService>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TaskRealtimeService>());
 
 var app = builder.Build();
 

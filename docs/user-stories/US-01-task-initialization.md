@@ -1,6 +1,6 @@
 # US-01: Task Initialization & Context Capture
 
-- **Status**: `InProgress`
+- **Status**: `Completed`
 - **Priority**: High (MVP Foundation & Vertical Slice)
 - **Linked Use Cases**: `UC-01`, `UC-02`, `UC-03`
 - **Target Components**: MCP Server, PostgreSQL Persistence, CQRS Mediator, ASP.NET Core API, Blazor Dashboard
@@ -47,7 +47,7 @@ When an agent finishes an initial code investigation or when the developer kicks
   - Returns native MCP errors (`isError: true`) without throwing unhandled runtime exceptions via Result Pattern and `ValidationBehavior`.
   - Provides a tolerant `TaskIdParser` accepting formats like `"TSK-1"`, `"tsk-1"`, `"1"`, `"#1"`.
   - Fails gracefully with a clear message if `parent_task_id` does not exist (`Error.NotFound`).
-- [ ] **AC-5 (Visual Verification via Dashboard)**:
+- [x] **AC-5 (Visual Verification via Dashboard)**:
   - Exposes an API endpoint `GET /api/tasks` returning active tasks with their todos.
   - The Blazor Dashboard displays active task cards with their objective and checklist for end-to-end verification.
 
@@ -116,4 +116,4 @@ classDiagram
 
 - [x] [**#3**](https://github.com/xmoneron/Anachronicle/issues/3): `feat(domain): TaskRecord and TodoItem entities with PostgreSQL EF Core persistence`
 - [x] [**#4**](https://github.com/xmoneron/Anachronicle/issues/4): `feat(mcp): task_initialize tool and integration tests`
-- [ ] [**#5**](https://github.com/xmoneron/Anachronicle/issues/5): `feat(dashboard): active tasks listing and visual checklist in Blazor UI`
+- [x] [**#5**](https://github.com/xmoneron/Anachronicle/issues/5): `feat(dashboard): active tasks listing and visual checklist in Blazor UI`

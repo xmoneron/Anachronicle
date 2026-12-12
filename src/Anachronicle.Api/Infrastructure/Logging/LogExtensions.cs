@@ -22,4 +22,22 @@ public static partial class LogExtensions
     /// </summary>
     [LoggerMessage(EventId = 4, Level = LogLevel.Information, Message = "PostgreSQL database is ready.")]
     public static partial void DatabaseReady(this ILogger logger);
+
+    /// <summary>
+    /// Logs an informational message when active tasks are retrieved.
+    /// </summary>
+    [LoggerMessage(EventId = 5, Level = LogLevel.Information, Message = "Retrieved {TaskCount} active tasks from database.")]
+    public static partial void ActiveTasksRetrieved(this ILogger logger, int taskCount);
+
+    /// <summary>
+    /// Logs an informational message when a TaskCreated event is broadcasted over SignalR.
+    /// </summary>
+    [LoggerMessage(EventId = 6, Level = LogLevel.Information, Message = "Broadcasted TaskCreated event for task {TaskId} to SignalR clients.")]
+    public static partial void TaskCreatedBroadcasted(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs a warning message when broadcasting a TaskCreated event over SignalR fails.
+    /// </summary>
+    [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Failed to broadcast TaskCreated event for task {TaskId} to SignalR clients.")]
+    public static partial void TaskCreatedBroadcastFailed(this ILogger logger, string taskId, Exception exception);
 }

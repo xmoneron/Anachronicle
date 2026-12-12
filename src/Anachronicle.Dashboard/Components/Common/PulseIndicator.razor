@@ -1,0 +1,30 @@
+@namespace Anachronicle.Dashboard.Components.Common
+
+<span class="relative flex h-2.5 w-2.5">
+    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 @GetPingClasses()"></span>
+    <span class="relative inline-flex rounded-full h-2.5 w-2.5 @GetDotClasses()"></span>
+</span>
+
+@code {
+    /// <summary>
+    /// Gets or sets the indicator color theme (emerald, cyan, amber, rose).
+    /// </summary>
+    [Parameter]
+    public string Color { get; set; } = "emerald";
+
+    private string GetPingClasses() => Color.ToLowerInvariant() switch
+    {
+        "cyan" => "bg-cyan-400",
+        "amber" => "bg-amber-400",
+        "rose" => "bg-rose-400",
+        _ => "bg-emerald-400"
+    };
+
+    private string GetDotClasses() => Color.ToLowerInvariant() switch
+    {
+        "cyan" => "bg-cyan-500",
+        "amber" => "bg-amber-500",
+        "rose" => "bg-rose-500",
+        _ => "bg-emerald-500"
+    };
+}
