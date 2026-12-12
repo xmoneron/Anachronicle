@@ -8,11 +8,12 @@ namespace Anachronicle.Dashboard.Services;
 public interface ITaskService
 {
     /// <summary>
-    /// Retrieves the list of currently active tasks and their checklist items.
+    /// Retrieves tasks and their checklist items (active only by default, or all when <paramref name="includeCompleted"/> is <see langword="true"/>).
     /// </summary>
+    /// <param name="includeCompleted">When <see langword="true"/>, includes completed tasks.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>A result containing the list of active tasks if successful, or error details.</returns>
-    Task<TasksFetchResult> GetActiveTasksAsync(CancellationToken cancellationToken = default);
+    /// <returns>A result containing the list of tasks if successful, or error details.</returns>
+    Task<TasksFetchResult> GetActiveTasksAsync(bool includeCompleted = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves the full read-only detail of a specific task by identifier.

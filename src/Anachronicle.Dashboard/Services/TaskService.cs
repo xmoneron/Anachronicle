@@ -29,15 +29,17 @@ public class TaskService : ITaskService
     }
 
     /// <summary>
-    /// Retrieves active tasks and their checklist items from the API.
+    /// Retrieves tasks and their checklist items from the API.
     /// </summary>
+    /// <param name="includeCompleted">When <see langword="true"/>, includes completed tasks.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>A result containing the active tasks, or error details if retrieval fails.</returns>
-    public async Task<TasksFetchResult> GetActiveTasksAsync(CancellationToken cancellationToken = default)
+    /// <returns>A result containing the tasks, or error details if retrieval fails.</returns>
+    public async Task<TasksFetchResult> GetActiveTasksAsync(bool includeCompleted = false, CancellationToken cancellationToken = default)
     {
         try
         {
-            var tasks = await _httpClient.GetFromJsonAsync<List<TaskViewModel>>("api/tasks", JsonOptions, cancellationToken);
+            var url = includeCompleted ? "api/tasks?includeCompleted=true" : "api/tasks";
+            var tasks = await _httpClient.GetFromJsonAsync<List<TaskViewModel>>(url, JsonOptions, cancellationToken);
             var resultList = tasks ?? [];
 
             _logger.TasksFetchSucceeded(resultList.Count);

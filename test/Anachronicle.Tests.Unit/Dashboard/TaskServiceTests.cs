@@ -225,4 +225,30 @@ public class TaskServiceTests
         result.IsNotFound.Should().BeFalse();
         result.ErrorMessage.Should().Contain("Timeout");
     }
+
+    [Fact]
+    public async Task GetActiveTasksAsync_WhenIncludeCompletedIsTrue_RequestsIncludeCompletedQueryParam()
+    {
+        // Arrange
+        Uri? capturedUri = null;
+        var handler = new MockHttpMessageHandler(req =>
+        {
+            capturedUri = req.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("[]", Encoding.UTF8, "application/json")
+            };
+        });
+
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetActiveTasksAsync(includeCompleted: true);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        capturedUri.Should().NotBeNull();
+        capturedUri!.PathAndQuery.Should().Be("/api/tasks?includeCompleted=true");
+    }
 }

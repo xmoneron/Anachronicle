@@ -4,6 +4,7 @@ using Mediator;
 namespace Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
 
 /// <summary>
-/// Query retrieving all active tasks with their associated checklist items.
+/// Query retrieving tasks with their associated checklist items, optionally including completed tasks.
 /// </summary>
-public record GetActiveTasksQuery : IQuery<Result<IReadOnlyList<TaskResponseDto>>>;
+/// <param name="IncludeCompleted">When <see langword="true"/>, includes tasks with <c>Completed</c> status.</param>
+public record GetActiveTasksQuery(bool IncludeCompleted = false) : IQuery<Result<IReadOnlyList<TaskResponseDto>>>;

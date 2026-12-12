@@ -166,4 +166,32 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task GetActiveTasks_WhenIncludeCompletedIsTrue_ReturnsCompletedTasks()
+    {
+        // Arrange
+        using var scope = CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
+
+        var uniquePrefix = Guid.NewGuid().ToString()[..8];
+        var completedTask = new TaskRecord
+        {
+            Title = $"{uniquePrefix} - Completed Task",
+            Objective = "Included when requested",
+            Status = TaskRecordStatus.Completed,
+            CompletedAtUtc = DateTimeOffset.UtcNow
+        };
+        dbContext.Tasks.Add(completedTask);
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        var response = await _client.GetAsync("/api/tasks?includeCompleted=true");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskResponseDto>>();
+        tasks.Should().NotBeNull();
+        tasks!.Should().Contain(t => t.Title == completedTask.Title && t.Status == "Completed");
+    }
 }

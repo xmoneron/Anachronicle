@@ -25,15 +25,18 @@ public class TasksController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all currently active tasks with their associated checklist items.
+    /// Retrieves tasks with their associated checklist items (active only by default, or all when <paramref name="includeCompleted"/> is <see langword="true"/>).
     /// </summary>
+    /// <param name="includeCompleted">When <see langword="true"/>, includes completed tasks in the response.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>An HTTP 200 result containing the list of active tasks.</returns>
+    /// <returns>An HTTP 200 result containing the list of tasks.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<TaskResponseDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetActiveTasks(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetActiveTasks(
+        [FromQuery] bool includeCompleted = false,
+        CancellationToken cancellationToken = default)
     {
-        var result = await _mediator.Send(new GetActiveTasksQuery(), cancellationToken);
+        var result = await _mediator.Send(new GetActiveTasksQuery(includeCompleted), cancellationToken);
         return result.ToActionResult(this);
     }
 

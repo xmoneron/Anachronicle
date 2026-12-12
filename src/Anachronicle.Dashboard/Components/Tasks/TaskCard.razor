@@ -2,7 +2,11 @@
 @using Anachronicle.Dashboard.Components.Common
 @using Anachronicle.Dashboard.Models
 
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition shadow-lg flex flex-col justify-between space-y-4">
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-cyan-700/70 transition shadow-lg flex flex-col justify-between space-y-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+     role="button"
+     tabindex="0"
+     @onclick="HandleSelectAsync"
+     @onkeydown="HandleKeyDownAsync">
     <div class="space-y-3">
         <!-- En-tête de la carte : Identifiant et Badges de statut/type -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -61,4 +65,19 @@
     /// </summary>
     [Parameter, EditorRequired]
     public TaskViewModel Task { get; set; } = default!;
+
+    /// <summary>
+    /// Gets or sets the callback invoked when the card is clicked or activated via keyboard.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnSelect { get; set; }
+
+    private Task HandleSelectAsync() => OnSelect.InvokeAsync(Task.TaskId);
+
+    private Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        return args.Key is "Enter" or " "
+            ? HandleSelectAsync()
+            : System.Threading.Tasks.Task.CompletedTask;
+    }
 }
