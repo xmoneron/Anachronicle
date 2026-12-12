@@ -1,4 +1,6 @@
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
+using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
+using Anachronicle.Api.Controllers.Extensions;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,24 +25,34 @@ public class TasksController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all currently active tasks with their associated checklist items.
+    /// Retrieves tasks with their associated checklist items (active only by default, or all when <paramref name="includeCompleted"/> is <see langword="true"/>).
     /// </summary>
+    /// <param name="includeCompleted">When <see langword="true"/>, includes completed tasks in the response.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>An HTTP 200 result containing the list of active tasks.</returns>
+    /// <returns>An HTTP 200 result containing the list of tasks.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<TaskResponseDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetActiveTasks(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetActiveTasks(
+        [FromQuery] bool includeCompleted = false,
+        CancellationToken cancellationToken = default)
     {
-        var result = await _mediator.Send(new GetActiveTasksQuery(), cancellationToken);
+        var result = await _mediator.Send(new GetActiveTasksQuery(includeCompleted), cancellationToken);
+        return result.ToActionResult(this);
+    }
 
-        if (result.IsFailure)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status500InternalServerError,
-                title: result.Error.Code,
-                detail: result.Error.Message);
-        }
-
-        return Ok(result.Value);
+    /// <summary>
+    /// Retrieves the full read-only details, context, checklist items, and relationships of a specific task.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>An HTTP 200 result containing the task details, or 400/404 problem details on failure.</returns>
+    [HttpGet("{taskId}")]
+    [ProducesResponseType(typeof(TaskDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTaskById(string taskId, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetTaskByIdQuery(taskId), cancellationToken);
+        return result.ToActionResult(this);
     }
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
+using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
 using Anachronicle.Tests.Integration.Infrastructure;
@@ -112,5 +113,85 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
         matchingTask.Should().NotBeNull();
         matchingTask!.Todos.Should().HaveCount(3);
         matchingTask.Todos.Select(t => t.Description).Should().ContainInOrder("Step 1", "Step 2", "Step 3");
+    }
+
+    [Fact]
+    public async Task GetTaskById_WhenTaskExists_ReturnsOkWithFullDetail()
+    {
+        // Arrange
+        using var scope = CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
+
+        var task = new TaskRecord
+        {
+            Title = "REST Detail Task",
+            Objective = "Expose GET /api/tasks/{taskId}",
+            Type = TaskRecordType.Development,
+            Status = TaskRecordStatus.InProgress,
+            ContextSummary = "## Context\nDetails here.",
+            Todos = [new TodoItem { Description = "Verify endpoint", OrderIndex = 0, IsCompleted = true }]
+        };
+        dbContext.Tasks.Add(task);
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        var response = await _client.GetAsync($"/api/tasks/{task.TaskId}");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var dto = await response.Content.ReadFromJsonAsync<TaskDetailDto>();
+        dto.Should().NotBeNull();
+        dto!.TaskId.Should().Be(task.TaskId);
+        dto.Title.Should().Be("REST Detail Task");
+        dto.ContextSummary.Should().Be("## Context\nDetails here.");
+        dto.Todos.Should().ContainSingle(t => t.Description == "Verify endpoint" && t.IsCompleted);
+    }
+
+    [Fact]
+    public async Task GetTaskById_WhenFormatIsInvalid_ReturnsBadRequest()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/tasks/INVALID-ID");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task GetTaskById_WhenTaskDoesNotExist_ReturnsNotFound()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/tasks/TSK-999999");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetActiveTasks_WhenIncludeCompletedIsTrue_ReturnsCompletedTasks()
+    {
+        // Arrange
+        using var scope = CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
+
+        var uniquePrefix = Guid.NewGuid().ToString()[..8];
+        var completedTask = new TaskRecord
+        {
+            Title = $"{uniquePrefix} - Completed Task",
+            Objective = "Included when requested",
+            Status = TaskRecordStatus.Completed,
+            CompletedAtUtc = DateTimeOffset.UtcNow
+        };
+        dbContext.Tasks.Add(completedTask);
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        var response = await _client.GetAsync("/api/tasks?includeCompleted=true");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskResponseDto>>();
+        tasks.Should().NotBeNull();
+        tasks!.Should().Contain(t => t.Title == completedTask.Title && t.Status == "Completed");
     }
 }

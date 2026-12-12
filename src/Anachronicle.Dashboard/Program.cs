@@ -20,6 +20,9 @@ builder.Services.AddHttpClient<ITaskService, TaskService>(client =>
     client.Timeout = TimeSpan.FromSeconds(10);
 });
 
+// Configure Markdown Renderer
+builder.Services.AddSingleton<IMarkdownRenderer, MarkdownRenderer>();
+
 // Configure Real-time SignalR Service
 builder.Services.AddSingleton<TaskRealtimeService>();
 builder.Services.AddSingleton<ITaskRealtimeService>(sp => sp.GetRequiredService<TaskRealtimeService>());

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Anachronicle.Dashboard.Models;
 using Anachronicle.Dashboard.Services;
 using FluentAssertions;
@@ -150,5 +151,104 @@ public class TaskServiceTests
         taskTwoTodos.TotalTodosCount.Should().Be(3);
         taskTwoTodos.CompletedTodosCount.Should().Be(2);
         taskTwoTodos.ProgressPercentage.Should().Be(67);
+    }
+
+    [Fact]
+    public async Task GetTaskByIdAsync_WhenApiReturns200_ReturnsTaskDetail()
+    {
+        // Arrange
+        var now = DateTimeOffset.UtcNow;
+        var payload = new TaskDetailViewModel(
+            TaskId: "TSK-1",
+            Title: "Detail Task",
+            Objective: "DoD",
+            Type: "Development",
+            Status: "InProgress",
+            ContextSummary: "## Notes",
+            ParentTask: new TaskReferenceViewModel("TSK-0", "Parent", "Open"),
+            CreatedAtUtc: now,
+            UpdatedAtUtc: now,
+            CompletedAtUtc: null,
+            Todos: [],
+            SubTasks: []);
+
+        var json = JsonSerializer.Serialize(payload);
+        var handler = new MockHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+        });
+
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskByIdAsync("TSK-1");
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.IsNotFound.Should().BeFalse();
+        result.Task.Should().NotBeNull();
+        result.Task!.TaskId.Should().Be("TSK-1");
+        result.Task.ParentTask!.TaskId.Should().Be("TSK-0");
+    }
+
+    [Fact]
+    public async Task GetTaskByIdAsync_WhenApiReturns404_ReturnsNotFoundResult()
+    {
+        // Arrange
+        var handler = new MockHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskByIdAsync("TSK-999");
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.IsNotFound.Should().BeTrue();
+        result.Task.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetTaskByIdAsync_WhenNetworkThrows_ReturnsFailureSafely()
+    {
+        // Arrange
+        var handler = new MockHttpMessageHandler(_ => throw new HttpRequestException("Timeout"));
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskByIdAsync("TSK-1");
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.IsNotFound.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("Timeout");
+    }
+
+    [Fact]
+    public async Task GetActiveTasksAsync_WhenIncludeCompletedIsTrue_RequestsIncludeCompletedQueryParam()
+    {
+        // Arrange
+        Uri? capturedUri = null;
+        var handler = new MockHttpMessageHandler(req =>
+        {
+            capturedUri = req.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("[]", Encoding.UTF8, "application/json")
+            };
+        });
+
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetActiveTasksAsync(includeCompleted: true);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        capturedUri.Should().NotBeNull();
+        capturedUri!.PathAndQuery.Should().Be("/api/tasks?includeCompleted=true");
     }
 }

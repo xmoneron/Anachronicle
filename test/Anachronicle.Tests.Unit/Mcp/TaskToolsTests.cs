@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
+using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasksSummary;
+using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 using Anachronicle.Api.Common.Results;
 using Anachronicle.Api.Mcp.Tools;
 using FluentAssertions;
@@ -71,5 +73,52 @@ public class TaskToolsTests
         result.Content.Should().ContainSingle();
         result.Content[0].Should().BeOfType<TextContentBlock>()
             .Which.Text.Should().Be("Title is required");
+    }
+
+    [Fact]
+    public async Task ListActiveTasks_WhenMediatorSucceeds_ReturnsMarkdownTextOnly()
+    {
+        // Arrange
+        IReadOnlyList<ActiveTaskSummaryDto> summaries =
+        [
+            new ActiveTaskSummaryDto("TSK-1", "Active task", "Development", "Open", 0, 1, null, DateTimeOffset.UtcNow)
+        ];
+
+        _mediator.Send(Arg.Any<GetActiveTasksSummaryQuery>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromResult(Result<IReadOnlyList<ActiveTaskSummaryDto>>.Success(summaries)));
+
+        var tools = new TaskTools(_mediator);
+
+        // Act
+        var result = await tools.ListActiveTasks();
+
+        // Assert
+        result.IsError.Should().BeFalse();
+        result.StructuredContent.Should().BeNull();
+        result.Content.Should().ContainSingle();
+        result.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Contain("TSK-1");
+    }
+
+    [Fact]
+    public async Task GetTask_WhenMediatorFails_ReturnsErrorCallToolResult()
+    {
+        // Arrange
+        var error = Error.NotFound("Task.NotFound", "Task 'TSK-99' was not found.");
+
+        _mediator.Send(Arg.Is<GetTaskByIdQuery>(q => q.TaskId == "TSK-99"), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromResult(Result<TaskDetailDto>.Failure(error)));
+
+        var tools = new TaskTools(_mediator);
+
+        // Act
+        var result = await tools.GetTask("TSK-99");
+
+        // Assert
+        result.IsError.Should().BeTrue();
+        result.StructuredContent.Should().BeNull();
+        result.Content.Should().ContainSingle();
+        result.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Be("Task 'TSK-99' was not found.");
     }
 }

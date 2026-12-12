@@ -180,4 +180,26 @@ public class GetActiveTasksQueryHandlerTests
         todos.Should().HaveCount(3);
         todos.Select(t => t.Description).Should().ContainInOrder("First Step", "Second Step", "Third Step");
     }
+
+    [Fact]
+    public async Task Handle_WhenIncludeCompletedIsTrue_ReturnsCompletedTasksAsWell()
+    {
+        // Arrange
+        using var dbContext = CreateInMemoryDbContext();
+        dbContext.Tasks.AddRange(
+            new TaskRecord { Title = "Open Task", Objective = "DoD", Status = TaskRecordStatus.Open },
+            new TaskRecord { Title = "Completed Task", Objective = "DoD", Status = TaskRecordStatus.Completed, CompletedAtUtc = DateTimeOffset.UtcNow }
+        );
+        await dbContext.SaveChangesAsync();
+
+        var handler = new GetActiveTasksQueryHandler(dbContext, NullLogger<GetActiveTasksQueryHandler>.Instance);
+
+        // Act
+        var result = await handler.Handle(new GetActiveTasksQuery(IncludeCompleted: true), CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().HaveCount(2);
+        result.Value.Select(t => t.Status).Should().Contain(["Open", "Completed"]);
+    }
 }

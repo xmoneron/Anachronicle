@@ -38,10 +38,17 @@ public class GetActiveTasksQueryHandler : IQueryHandler<GetActiveTasksQuery, Res
         GetActiveTasksQuery query,
         CancellationToken cancellationToken)
     {
-        var tasks = await _dbContext.Tasks
+        var tasksQuery = _dbContext.Tasks
             .AsNoTracking()
             .Include(t => t.Todos)
-            .Where(t => t.Status != TaskRecordStatus.Completed)
+            .AsQueryable();
+
+        if (!query.IncludeCompleted)
+        {
+            tasksQuery = tasksQuery.Where(t => t.Status != TaskRecordStatus.Completed);
+        }
+
+        var tasks = await tasksQuery
             .OrderByDescending(t => t.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
