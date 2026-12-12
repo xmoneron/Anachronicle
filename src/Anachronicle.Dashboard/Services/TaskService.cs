@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using Anachronicle.Dashboard.Models;
 
@@ -55,8 +56,40 @@ public class TaskService : ITaskService
     /// <param name="taskId">The task identifier (e.g. TSK-1 or 1).</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     /// <returns>A result containing the task detail if found, or error details.</returns>
-    public Task<TaskDetailFetchResult> GetTaskByIdAsync(string taskId, CancellationToken cancellationToken = default)
+    public async Task<TaskDetailFetchResult> GetTaskByIdAsync(string taskId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(taskId))
+        {
+            return new TaskDetailFetchResult(false, null, ErrorMessage: "Task identifier is required.");
+        }
+
+        try
+        {
+            using var response = await _httpClient.GetAsync($"api/tasks/{Uri.EscapeDataString(taskId.Trim())}", cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return new TaskDetailFetchResult(false, null, IsNotFound: true, ErrorMessage: $"Task '{taskId}' was not found.");
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new TaskDetailFetchResult(false, null, ErrorMessage: $"API returned HTTP {(int)response.StatusCode}.");
+            }
+
+            var detail = await response.Content.ReadFromJsonAsync<TaskDetailViewModel>(JsonOptions, cancellationToken);
+            if (detail is null)
+            {
+                return new TaskDetailFetchResult(false, null, ErrorMessage: "API returned an empty task detail payload.");
+            }
+
+            _logger.TaskDetailFetchSucceeded(detail.TaskId);
+            return new TaskDetailFetchResult(true, detail);
+        }
+        catch (Exception ex)
+        {
+            _logger.TaskDetailFetchFailed(taskId, ex);
+            return new TaskDetailFetchResult(false, null, ErrorMessage: ex.Message);
+        }
     }
 }

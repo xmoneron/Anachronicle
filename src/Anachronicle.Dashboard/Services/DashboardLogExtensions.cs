@@ -64,4 +64,16 @@ public static partial class DashboardLogExtensions
     /// </summary>
     [LoggerMessage(EventId = 110, Level = LogLevel.Warning, Message = "Real-time subscriber failed while processing task event")]
     public static partial void RealtimeSubscriberFailed(this ILogger logger, Exception exception);
+
+    /// <summary>
+    /// Logs an informational message when a single task detail is successfully fetched.
+    /// </summary>
+    [LoggerMessage(EventId = 111, Level = LogLevel.Information, Message = "Successfully fetched detail for task {TaskId} from API")]
+    public static partial void TaskDetailFetchSucceeded(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs a warning when fetching a single task detail from the API fails.
+    /// </summary>
+    [LoggerMessage(EventId = 112, Level = LogLevel.Warning, Message = "Failed to fetch detail for task {TaskId} from Anachronicle API")]
+    public static partial void TaskDetailFetchFailed(this ILogger logger, string taskId, Exception exception);
 }
