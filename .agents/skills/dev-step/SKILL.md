@@ -26,8 +26,9 @@ Execute **only** Step `X` from `.ai/us-xx/plan.md` with the smallest, cleanest p
    - Call `swarm(action: "models", all: true)` to resolve the exact Neon model identifier.
    - **Hard requirement**: `reviewer` MUST run on a Neon model. Never omit `model` and never fall back to a non-Neon model; if no Neon model is available (or if it fails due to quota/capacity), **stop and report to the user** instead of substituting another model.
    - Spawn a read-only `reviewer` worker via `swarm(action: "add", name: "reviewer", model: "<neon-model>", workspace: "inherit")` with a brief instructing it to:
-     - Inspect the uncommitted diff (`git status`, `git diff`, and any new untracked files) against Step `X` in `.ai/us-xx/plan.md`, `.ai/us-xx/arch.md` (when relevant), and `AGENTS.md` (scope hygiene, bugs/edge cases, XML docs, `[LoggerMessage]`, Golden Path alignment).
-     - Stay strictly read-only (no edits) and report back either `LGTM` or a concise list of concrete blocking/high-value issues with file and line references.
+     - Inspect the uncommitted diff (`git status`, `git diff`, and any new untracked files) against Step `X` in `.ai/us-xx/plan.md`, `.ai/us-xx/arch.md` (when relevant), and the project instructions (`AGENTS.md` / `CLAUDE.md` and any referenced coding rules) for scope hygiene, bugs/edge cases, and convention compliance.
+     - Actively **challenge code quality & readability** like a demanding senior reviewer (never rubber-stamp `LGTM`): flag oversized methods or diffs, indigestible/overly verbose blocks, heavy imperative loops (`foreach` + temp state) that should be clean LINQ, deep nesting, or duplicated logic, and propose concrete reworks with file and line references.
+     - Stay strictly read-only (no edits) and report back a concise review covering: (1) files inspected, (2) blocking/high-value issues or `No blocking issues`, and (3) concrete readability/simplification rework suggestions (if any).
    - Wait for `reviewer` to report back, then immediately terminate it with `swarm(action: "kill", name: "reviewer")`.
    - If actionable issues are reported:
      - If an issue exposes a contract or architecture flaw, trigger the **Architecture Friction Circuit-Breaker**.
