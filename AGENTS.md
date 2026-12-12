@@ -47,4 +47,5 @@ Always prefix `dotnet` commands with `DOTNET_CLI_HOME=.dotnet` (never use `$HOME
 - File-scoped namespaces (`namespace X;`) everywhere except generated files/migrations.
 - Full XML docs (`<summary>`, `<param>`, `<returns>`) on all public/protected members in `src/` (`CS1591` is an error).
 - Zero-allocation logging only: `[LoggerMessage]` partial methods in `LogExtensions` (`CA1848`); no direct `_logger.Log*` calls in `src/`.
+- Prefer C# extension methods (`this SourceType source`) for entity-to-DTO and result mapping helpers (e.g., `task.ToResponseDto()`).
 - Before completing any implementation step, run `format --verify-no-changes`, `build`, and `test`.
