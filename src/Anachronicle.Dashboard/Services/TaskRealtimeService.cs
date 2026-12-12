@@ -61,24 +61,16 @@ public class TaskRealtimeService : ITaskRealtimeService, IHostedService
             return Task.CompletedTask;
         };
 
-        _hubConnection.On<TaskViewModel>("TaskCreated", async task =>
+        _hubConnection.On<TaskViewModel>("TaskCreated", task =>
         {
             _logger.RealtimeTaskCreatedReceived(task.TaskId);
-            var handler = OnTaskCreated;
-            if (handler is not null)
-            {
-                foreach (Func<TaskViewModel, Task> subscriber in handler.GetInvocationList().Cast<Func<TaskViewModel, Task>>())
-                {
-                    try
-                    {
-                        await subscriber(task);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.RealtimeSubscriberFailed(ex);
-                    }
-                }
-            }
+            return DispatchTaskEventAsync(OnTaskCreated, task);
+        });
+
+        _hubConnection.On<TaskViewModel>("TaskUpdated", task =>
+        {
+            _logger.RealtimeTaskUpdatedReceived(task.TaskId);
+            return DispatchTaskEventAsync(OnTaskUpdated, task);
         });
     }
 
@@ -90,6 +82,9 @@ public class TaskRealtimeService : ITaskRealtimeService, IHostedService
 
     /// <inheritdoc />
     public event Func<TaskViewModel, Task>? OnTaskCreated;
+
+    /// <inheritdoc />
+    public event Func<TaskViewModel, Task>? OnTaskUpdated;
 
     /// <inheritdoc />
     public event Action<RealtimeConnectionState>? OnStateChanged;
@@ -129,6 +124,33 @@ public class TaskRealtimeService : ITaskRealtimeService, IHostedService
         _cts.Dispose();
         await _hubConnection.DisposeAsync();
         GC.SuppressFinalize(this);
+    }
+
+    private Task DispatchTaskEventAsync(Func<TaskViewModel, Task>? handler, TaskViewModel task)
+    {
+        if (handler is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var deliveries = handler
+            .GetInvocationList()
+            .Cast<Func<TaskViewModel, Task>>()
+            .Select(subscriber => InvokeSubscriberSafelyAsync(subscriber, task));
+
+        return Task.WhenAll(deliveries);
+    }
+
+    private async Task InvokeSubscriberSafelyAsync(Func<TaskViewModel, Task> subscriber, TaskViewModel task)
+    {
+        try
+        {
+            await subscriber(task);
+        }
+        catch (Exception ex)
+        {
+            _logger.RealtimeSubscriberFailed(ex);
+        }
     }
 
     private async Task ConnectWithRetryAsync(CancellationToken cancellationToken)

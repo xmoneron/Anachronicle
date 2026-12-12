@@ -204,4 +204,32 @@ public class GetTaskByIdQueryHandlerTests
         result.Error!.Code.Should().Be("Task.NotFound");
         result.Error.Type.Should().Be(ErrorType.NotFound);
     }
+
+    [Fact]
+    public async Task Handle_WhenTaskHasNotes_ProjectsNotesCount()
+    {
+        // Arrange
+        using var dbContext = CreateInMemoryDbContext();
+        var task = new TaskRecord
+        {
+            Title = "Task with notes",
+            Objective = "Verify NotesCount projection",
+            Notes =
+            [
+                new TaskNote { Content = "First note", Author = "Agent" },
+                new TaskNote { Content = "Second note", Author = "Developer" }
+            ]
+        };
+        dbContext.Tasks.Add(task);
+        await dbContext.SaveChangesAsync();
+
+        var handler = new GetTaskByIdQueryHandler(dbContext, NullLogger<GetTaskByIdQueryHandler>.Instance);
+
+        // Act
+        var result = await handler.Handle(new GetTaskByIdQuery(task.TaskId), CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value.NotesCount.Should().Be(2);
+    }
 }

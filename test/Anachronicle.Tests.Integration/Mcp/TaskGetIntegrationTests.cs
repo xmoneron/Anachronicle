@@ -1,5 +1,6 @@
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Api.Mcp.Formatting;
 using Anachronicle.Api.Mcp.Tools;
 using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
@@ -75,12 +76,22 @@ public class TaskGetIntegrationTests : IClassFixture<CustomWebApplicationFactory
             ParentTaskId = task.Id
         };
         dbContext.Tasks.Add(subTask);
+        dbContext.TaskNotes.Add(new TaskNote
+        {
+            TaskRecordId = task.Id,
+            Content = "Migration verification note",
+            Author = "Agent"
+        });
         await dbContext.SaveChangesAsync();
 
         // Act
         using var execScope = CreateScope();
         var mediator = execScope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var detailResult = await mediator.Send(new Anachronicle.Api.Application.Tasks.Queries.GetTaskById.GetTaskByIdQuery(task.TaskId));
+        detailResult.IsSuccess.Should().BeTrue();
+        detailResult.Value.NotesCount.Should().Be(1);
+        var formatter = execScope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
         var result = await tools.GetTask(task.TaskId);
 
         // Assert
@@ -124,7 +135,8 @@ public class TaskGetIntegrationTests : IClassFixture<CustomWebApplicationFactory
         // Act
         using var execScope = CreateScope();
         var mediator = execScope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var formatter = execScope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
         var result = await tools.GetTask(task.Id.ToString());
 
         // Assert
@@ -141,7 +153,8 @@ public class TaskGetIntegrationTests : IClassFixture<CustomWebApplicationFactory
         // Arrange
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         // Act
         var invalidResult = await tools.GetTask("INVALID-ID");

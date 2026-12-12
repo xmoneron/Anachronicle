@@ -21,6 +21,7 @@ Inspect only the relevant existing files (`Domain/Entities/`, `AnachronicleDbCon
   - Concurrent updates (multiple agents / Blazor UI) → PostgreSQL / EF Core concurrency (`xmin`, constraints).
   - MCP payload token footprint → return only what consuming agents strictly need.
   - Schema evolution → clean EF Core migrations, no over-engineering.
+  - **Scope / Size Guardrail**: Before freezing `.ai/us-xx/arch.md`, estimate the number of impacted files and vertical slices. If the design exceeds **~15–20 impacted files** or **3+ vertical slices**, explicitly emit a scope warning to the user and propose splitting the User Story into smaller, independent USs before committing to the skeleton.
 
 ## 3. Output Format (`.ai/us-xx/arch.md`)
 

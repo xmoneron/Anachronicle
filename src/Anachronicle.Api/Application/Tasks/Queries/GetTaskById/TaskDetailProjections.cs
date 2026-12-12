@@ -25,6 +25,7 @@ internal static class TaskDetailProjections
         task.CompletedAtUtc,
         task.Todos
             .OrderBy(td => td.OrderIndex)
+            .ThenBy(td => td.Id)
             .Select(td => new TodoItemResponseDto(
                 td.Id,
                 td.OrderIndex,
@@ -39,5 +40,6 @@ internal static class TaskDetailProjections
                 "TSK-" + st.Id,
                 st.Title,
                 st.Status.ToString()))
-            .ToList());
+            .ToList(),
+        task.Notes.Count);
 }

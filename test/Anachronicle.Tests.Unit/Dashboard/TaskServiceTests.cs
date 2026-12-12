@@ -251,4 +251,155 @@ public class TaskServiceTests
         capturedUri.Should().NotBeNull();
         capturedUri!.PathAndQuery.Should().Be("/api/tasks?includeCompleted=true");
     }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenApiReturns200_ReturnsPaginatedNotes()
+    {
+        // Arrange
+        Uri? capturedUri = null;
+        const string json = """
+        {
+            "taskId": "TSK-1",
+            "totalCount": 3,
+            "hasMore": true,
+            "notes": [
+                {
+                    "id": 11,
+                    "content": "Note 1",
+                    "author": "Agent",
+                    "createdAtUtc": "2026-12-12T10:00:00Z"
+                },
+                {
+                    "id": 12,
+                    "content": "Note 2",
+                    "author": "Xavier",
+                    "createdAtUtc": "2026-12-12T11:00:00Z"
+                }
+            ]
+        }
+        """;
+
+        var handler = new MockHttpMessageHandler(req =>
+        {
+            capturedUri = req.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskNotesAsync("TSK-1", limit: 2, offset: 0);
+
+        // Assert
+        capturedUri.Should().NotBeNull();
+        capturedUri!.PathAndQuery.Should().Be("/api/tasks/TSK-1/notes?limit=2&offset=0");
+        result.IsSuccess.Should().BeTrue();
+        result.TotalCount.Should().Be(3);
+        result.HasMore.Should().BeTrue();
+        result.Notes.Should().HaveCount(2);
+        result.Notes[0].Id.Should().Be(11);
+        result.Notes[1].Author.Should().Be("Xavier");
+    }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenApiReturns404_ReturnsNotFoundResult()
+    {
+        // Arrange
+        var handler = new MockHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskNotesAsync("TSK-999");
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.IsNotFound.Should().BeTrue();
+        result.Notes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenNetworkThrows_ReturnsFailureSafely()
+    {
+        // Arrange
+        var handler = new MockHttpMessageHandler(_ => throw new HttpRequestException("Network error"));
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskNotesAsync("TSK-1");
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.IsNotFound.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("Network error");
+    }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenTaskIdIsWhitespace_ReturnsValidationFailureWithoutHttpCall()
+    {
+        // Arrange
+        var called = false;
+        var handler = new MockHttpMessageHandler(_ =>
+        {
+            called = true;
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskNotesAsync("   ");
+
+        // Assert
+        called.Should().BeFalse();
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("required");
+    }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenParamsOmittedAndTaskIdHasHash_EncodesUrlWithoutQueryString()
+    {
+        // Arrange
+        Uri? capturedUri = null;
+        var handler = new MockHttpMessageHandler(req =>
+        {
+            capturedUri = req.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        });
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var result = await service.GetTaskNotesAsync("#1");
+
+        // Assert
+        capturedUri.Should().NotBeNull();
+        capturedUri!.AbsolutePath.Should().Be("/api/tasks/%231/notes");
+        capturedUri.Query.Should().BeEmpty();
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("500");
+    }
+
+    [Fact]
+    public async Task GetTaskNotesAsync_WhenCancelled_PropagatesOperationCanceledException()
+    {
+        // Arrange
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        var handler = new MockHttpMessageHandler(_ => throw new TaskCanceledException("Cancelled", null, cts.Token));
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5000/") };
+        var service = new TaskService(client, NullLogger<TaskService>.Instance);
+
+        // Act
+        var act = () => service.GetTaskNotesAsync("TSK-1", cancellationToken: cts.Token);
+
+        // Assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
 }

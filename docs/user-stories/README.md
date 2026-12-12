@@ -20,10 +20,19 @@ This directory maintains the source of truth for Anachronicle functional require
 | ID | File | Title | Status | Linked UCs |
 |---|---|---|---|---|
 | **US-01** | [`US-01-task-initialization.md`](./US-01-task-initialization.md) | Task Initialization & Context Capture | `Completed` | UC-01, UC-02, UC-03 |
-| **US-02** | [`US-02-cross-agent-handoff.md`](./US-02-cross-agent-handoff.md) | Cross-Agent Context Resumption & Hand-off | `Refining` | UC-01, UC-03 |
-| **US-03** | [`US-03-live-progress-tracking.md`](./US-03-live-progress-tracking.md) | Live Progress Tracking & Journaling | `Draft` | UC-01, UC-02 |
+| **US-02** | [`US-02-cross-agent-handoff.md`](./US-02-cross-agent-handoff.md) | Cross-Agent Context Resumption & Hand-off | `Completed` | UC-01, UC-03 |
+| **US-03** | [`US-03-live-progress-tracking.md`](./US-03-live-progress-tracking.md) | Live Progress Tracking & Journaling | `Refining` | UC-01, UC-02, UC-03 |
 | **US-04** | [`US-04-blazor-dashboard-fallback.md`](./US-04-blazor-dashboard-fallback.md) | Blazor Dashboard & Human Fallback | `Draft` | UC-02 |
 | **US-05** | [`US-05-daily-standup-summary.md`](./US-05-daily-standup-summary.md) | Automated Daily Standup Summary | `Draft` | UC-04 |
+
+---
+
+## 3. Technical Stories (Cleanup & Refactoring)
+
+| ID | File | Title | Status |
+|---|---|---|---|
+| **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Draft` |
+| **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Draft` |
 
 ---
 

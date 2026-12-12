@@ -18,6 +18,7 @@ namespace Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 /// <param name="CompletedAtUtc">Timestamp (UTC) when the task was completed, if applicable.</param>
 /// <param name="Todos">The ordered collection of checklist items associated with the task.</param>
 /// <param name="SubTasks">The collection of lightweight sub-task references.</param>
+/// <param name="NotesCount">The total number of activity journal notes associated with the task.</param>
 public record TaskDetailDto(
     string TaskId,
     string Title,
@@ -30,5 +31,6 @@ public record TaskDetailDto(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? CompletedAtUtc,
     IReadOnlyList<TodoItemResponseDto> Todos,
-    IReadOnlyList<TaskReferenceDto> SubTasks
+    IReadOnlyList<TaskReferenceDto> SubTasks,
+    int NotesCount
 );

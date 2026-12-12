@@ -22,6 +22,16 @@ public interface ITaskService
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     /// <returns>A result containing the task detail if found, or error/not-found details.</returns>
     Task<TaskDetailFetchResult> GetTaskByIdAsync(string taskId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves paginated chronological activity journal notes for a specific task.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1 or 1).</param>
+    /// <param name="limit">Optional maximum number of most recent notes to return.</param>
+    /// <param name="offset">Optional number of most recent notes to skip for pagination.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A result containing the paginated notes if found, or error/not-found details.</returns>
+    Task<TaskNotesFetchResult> GetTaskNotesAsync(string taskId, int? limit = null, int? offset = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -46,6 +56,24 @@ public record TasksFetchResult(
 public record TaskDetailFetchResult(
     bool IsSuccess,
     TaskDetailViewModel? Task,
+    bool IsNotFound = false,
+    string? ErrorMessage = null
+);
+
+/// <summary>
+/// Represents the result of fetching paginated notes for a task from the backend API.
+/// </summary>
+/// <param name="IsSuccess">Indicates whether the notes retrieval succeeded.</param>
+/// <param name="TotalCount">The total number of notes associated with the task.</param>
+/// <param name="HasMore">Indicates whether older notes exist beyond the current page.</param>
+/// <param name="Notes">The retrieved chronological notes list.</param>
+/// <param name="IsNotFound">Indicates whether the task was not found (HTTP 404).</param>
+/// <param name="ErrorMessage">An optional error message when retrieval failed.</param>
+public record TaskNotesFetchResult(
+    bool IsSuccess,
+    int TotalCount,
+    bool HasMore,
+    IReadOnlyList<TaskNoteViewModel> Notes,
     bool IsNotFound = false,
     string? ErrorMessage = null
 );

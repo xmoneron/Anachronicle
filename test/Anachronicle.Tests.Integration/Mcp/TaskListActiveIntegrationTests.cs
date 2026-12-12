@@ -1,5 +1,6 @@
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Api.Mcp.Formatting;
 using Anachronicle.Api.Mcp.Tools;
 using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
@@ -71,7 +72,8 @@ public class TaskListActiveIntegrationTests : IClassFixture<CustomWebApplication
         // Act
         using var execScope = CreateScope();
         var mediator = execScope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var formatter = execScope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
         var result = await tools.ListActiveTasks();
 
         // Assert

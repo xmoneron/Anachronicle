@@ -18,7 +18,12 @@ public enum ErrorType
     /// <summary>
     /// A requested resource could not be found.
     /// </summary>
-    NotFound
+    NotFound,
+
+    /// <summary>
+    /// A concurrency or state conflict prevented the operation from completing.
+    /// </summary>
+    Conflict
 }
 
 /// <summary>
@@ -44,4 +49,12 @@ public record Error(string Code, string Message, ErrorType Type = ErrorType.Fail
     /// <param name="message">The not found explanation.</param>
     /// <returns>A new <see cref="Error"/> configured for not found failures.</returns>
     public static Error NotFound(string code, string message) => new(code, message, ErrorType.NotFound);
+
+    /// <summary>
+    /// Creates a conflict failure error.
+    /// </summary>
+    /// <param name="code">The conflict error code.</param>
+    /// <param name="message">The conflict explanation.</param>
+    /// <returns>A new <see cref="Error"/> configured for conflict failures.</returns>
+    public static Error Conflict(string code, string message) => new(code, message, ErrorType.Conflict);
 }

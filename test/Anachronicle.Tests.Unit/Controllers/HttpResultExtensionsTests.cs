@@ -54,6 +54,7 @@ public class HttpResultExtensionsTests
     [Theory]
     [InlineData(ErrorType.Validation, StatusCodes.Status400BadRequest)]
     [InlineData(ErrorType.NotFound, StatusCodes.Status404NotFound)]
+    [InlineData(ErrorType.Conflict, StatusCodes.Status409Conflict)]
     [InlineData(ErrorType.Failure, StatusCodes.Status500InternalServerError)]
     public void ToActionResult_WhenFailure_MapsErrorTypeToProblemDetailsStatusCode(
         ErrorType errorType,

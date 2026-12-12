@@ -13,8 +13,9 @@ COPY test/Anachronicle.Tests.Integration/Anachronicle.Tests.Integration.csproj t
 
 RUN dotnet restore src/Anachronicle.Api/Anachronicle.Api.csproj
 
-# Copy source code and publish
+# Copy source code and skills, then publish
 COPY src/Anachronicle.Api/ src/Anachronicle.Api/
+COPY skills/ skills/
 WORKDIR /source/src/Anachronicle.Api
 RUN dotnet publish -c Release -o /app/publish --no-restore
 

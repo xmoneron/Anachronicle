@@ -17,10 +17,40 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.20")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TaskRecordId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskRecordId", "CreatedAtUtc", "Id");
+
+                    b.ToTable("TaskNotes");
+                });
 
             modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
                 {
@@ -130,6 +160,17 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("DiagnosticRecords");
                 });
 
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskNote", b =>
+                {
+                    b.HasOne("Anachronicle.Api.Domain.Entities.TaskRecord", "TaskRecord")
+                        .WithMany("Notes")
+                        .HasForeignKey("TaskRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskRecord");
+                });
+
             modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
                 {
                     b.HasOne("Anachronicle.Api.Domain.Entities.TaskRecord", "ParentTask")
@@ -153,6 +194,8 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
                 {
+                    b.Navigation("Notes");
+
                     b.Navigation("SubTasks");
 
                     b.Navigation("Todos");

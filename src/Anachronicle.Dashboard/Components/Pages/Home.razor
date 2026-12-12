@@ -116,10 +116,18 @@
                  IsLoading="@_isModalLoading"
                  ErrorMessage="@_modalErrorMessage"
                  Task="@_selectedTaskDetail"
+                 Notes="@_modalNotes"
+                 NotesTotalCount="@_modalNotesTotalCount"
+                 HasMoreNotes="@_modalHasMoreNotes"
+                 IsLoadingMoreNotes="@_isLoadingMoreNotes"
+                 NotesErrorMessage="@_modalNotesError"
+                 OnLoadMoreNotes="LoadMoreNotesAsync"
                  OnClose="CloseTaskDetailModal"
                  OnSelectTask="OpenTaskDetailAsync" />
 
 @code {
+    private const int NotesPageSize = 20;
+
     private bool _isLoading = true;
     private bool _isRefreshing;
     private bool _includeCompleted;
@@ -130,8 +138,14 @@
     private bool _isModalLoading;
     private string? _modalErrorMessage;
     private TaskDetailViewModel? _selectedTaskDetail;
+    private IReadOnlyList<TaskNoteViewModel> _modalNotes = [];
+    private int _modalNotesTotalCount;
+    private bool _modalHasMoreNotes;
+    private bool _isLoadingMoreNotes;
+    private string? _modalNotesError;
     private CancellationTokenSource? _detailCts;
     private long _detailRequestVersion;
+    private long _silentRefreshVersion;
 
     private int TotalActiveCount => _tasks.Count;
 
@@ -144,6 +158,7 @@
     protected override async Task OnInitializedAsync()
     {
         RealtimeService.OnTaskCreated += HandleTaskCreatedAsync;
+        RealtimeService.OnTaskUpdated += HandleTaskUpdatedAsync;
         await LoadTasksAsync();
     }
 
@@ -155,6 +170,39 @@
             updated.Insert(0, newTask);
             _tasks = updated;
             StateHasChanged();
+        });
+    }
+
+    private Task HandleTaskUpdatedAsync(TaskViewModel updatedTask)
+    {
+        return InvokeAsync(async () =>
+        {
+            var list = _tasks.ToList();
+            var existingIndex = list.FindIndex(t => t.TaskId == updatedTask.TaskId);
+
+            if (!_includeCompleted && updatedTask.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+            {
+                if (existingIndex >= 0)
+                {
+                    list.RemoveAt(existingIndex);
+                }
+            }
+            else if (existingIndex >= 0)
+            {
+                list[existingIndex] = updatedTask;
+            }
+            else
+            {
+                list.Insert(0, updatedTask);
+            }
+
+            _tasks = list;
+            StateHasChanged();
+
+            if (_isModalOpen && string.Equals(_selectedTaskDetail?.TaskId, updatedTask.TaskId, StringComparison.OrdinalIgnoreCase))
+            {
+                await RefreshOpenTaskDetailSilentlyAsync(updatedTask.TaskId);
+            }
         });
     }
 
@@ -212,23 +260,28 @@
         var cts = new CancellationTokenSource();
         _detailCts = cts;
         var requestVersion = ++_detailRequestVersion;
+        _silentRefreshVersion++;
 
         _isModalOpen = true;
         _isModalLoading = true;
-        _modalErrorMessage = null;
-        _selectedTaskDetail = null;
+        ResetModalState();
 
         try
         {
-            var result = await TaskService.GetTaskByIdAsync(taskId, cts.Token);
+            var detailTask = TaskService.GetTaskByIdAsync(taskId, cts.Token);
+            var notesTask = TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: 0, cts.Token);
+            await Task.WhenAll(detailTask, notesTask);
+
             if (requestVersion != _detailRequestVersion || !_isModalOpen || cts.IsCancellationRequested)
             {
                 return;
             }
 
+            var result = detailTask.Result;
             if (result.IsSuccess && result.Task is not null)
             {
                 _selectedTaskDetail = result.Task;
+                ApplyNotesResult(notesTask.Result, mergeWithExisting: false);
             }
             else
             {
@@ -243,17 +296,147 @@
         }
     }
 
+    private async Task RefreshOpenTaskDetailSilentlyAsync(string taskId)
+    {
+        var cts = _detailCts;
+        if (cts is null || cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        var requestVersion = _detailRequestVersion;
+        var silentVersion = ++_silentRefreshVersion;
+
+        try
+        {
+            var detailTask = TaskService.GetTaskByIdAsync(taskId, cts.Token);
+            var notesTask = TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: 0, cts.Token);
+            await Task.WhenAll(detailTask, notesTask);
+
+            if (requestVersion != _detailRequestVersion ||
+                silentVersion != _silentRefreshVersion ||
+                !_isModalOpen ||
+                cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (detailTask.Result.IsSuccess && detailTask.Result.Task is not null)
+            {
+                _selectedTaskDetail = detailTask.Result.Task;
+                ApplyNotesResult(notesTask.Result, mergeWithExisting: true);
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by modal close or task switch.
+        }
+    }
+
+    private async Task LoadMoreNotesAsync()
+    {
+        if (_selectedTaskDetail is null || _isLoadingMoreNotes || !_modalHasMoreNotes)
+        {
+            return;
+        }
+
+        var cts = _detailCts;
+        if (cts is null || cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        var requestVersion = _detailRequestVersion;
+        var taskId = _selectedTaskDetail.TaskId;
+        _isLoadingMoreNotes = true;
+        _modalNotesError = null;
+
+        try
+        {
+            var notesResult = await TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: _modalNotes.Count, cts.Token);
+            if (requestVersion != _detailRequestVersion || !_isModalOpen || cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (notesResult.IsSuccess)
+            {
+                _modalNotes = MergeNotesChronologically(_modalNotes, notesResult.Notes);
+                _modalNotesTotalCount = notesResult.TotalCount;
+                _modalHasMoreNotes = _modalNotes.Count < notesResult.TotalCount && notesResult.HasMore;
+            }
+            else
+            {
+                _modalNotesError = notesResult.ErrorMessage ?? "Impossible de charger les notes précédentes.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by modal close or task switch.
+        }
+        finally
+        {
+            if (requestVersion == _detailRequestVersion)
+            {
+                _isLoadingMoreNotes = false;
+            }
+        }
+    }
+
+    private void ApplyNotesResult(TaskNotesFetchResult notesResult, bool mergeWithExisting)
+    {
+        if (notesResult.IsSuccess)
+        {
+            _modalNotes = mergeWithExisting
+                ? MergeNotesChronologically(_modalNotes, notesResult.Notes)
+                : notesResult.Notes;
+            _modalNotesTotalCount = notesResult.TotalCount;
+            _modalHasMoreNotes = mergeWithExisting
+                ? _modalNotes.Count < notesResult.TotalCount
+                : notesResult.HasMore;
+            _modalNotesError = null;
+        }
+        else
+        {
+            _modalNotesError = notesResult.ErrorMessage ?? "Impossible de charger le journal d'activité.";
+        }
+    }
+
+    private static IReadOnlyList<TaskNoteViewModel> MergeNotesChronologically(
+        IReadOnlyList<TaskNoteViewModel> existing,
+        IReadOnlyList<TaskNoteViewModel> incoming)
+    {
+        return existing
+            .Concat(incoming)
+            .DistinctBy(n => n.Id)
+            .OrderBy(n => n.CreatedAtUtc)
+            .ThenBy(n => n.Id)
+            .ToList();
+    }
+
     private void CloseTaskDetailModal()
     {
         _detailRequestVersion++;
+        _silentRefreshVersion++;
         _detailCts?.Cancel();
         _detailCts?.Dispose();
         _detailCts = null;
 
         _isModalOpen = false;
         _isModalLoading = false;
+        ResetModalState();
+    }
+
+    private void ResetModalState()
+    {
         _modalErrorMessage = null;
         _selectedTaskDetail = null;
+        _modalNotes = [];
+        _modalNotesTotalCount = 0;
+        _modalHasMoreNotes = false;
+        _isLoadingMoreNotes = false;
+        _modalNotesError = null;
     }
 
     public void Dispose()
@@ -261,5 +444,6 @@
         _detailCts?.Cancel();
         _detailCts?.Dispose();
         RealtimeService.OnTaskCreated -= HandleTaskCreatedAsync;
+        RealtimeService.OnTaskUpdated -= HandleTaskUpdatedAsync;
     }
 }

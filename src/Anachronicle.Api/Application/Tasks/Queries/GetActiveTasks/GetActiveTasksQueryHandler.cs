@@ -1,3 +1,4 @@
+using Anachronicle.Api.Application.Tasks.Mapping;
 using Anachronicle.Api.Common.Results;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Logging;
@@ -52,28 +53,7 @@ public class GetActiveTasksQueryHandler : IQueryHandler<GetActiveTasksQuery, Res
             .OrderByDescending(t => t.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
-        var dtos = tasks.Select(t => new TaskResponseDto(
-            TaskId: t.TaskId,
-            Title: t.Title,
-            Objective: t.Objective,
-            Type: t.Type.ToString(),
-            Status: t.Status.ToString(),
-            ContextSummary: t.ContextSummary,
-            ParentTaskId: t.ParentTaskId.HasValue ? $"TSK-{t.ParentTaskId.Value}" : null,
-            CreatedAtUtc: t.CreatedAtUtc,
-            UpdatedAtUtc: t.UpdatedAtUtc,
-            Todos: t.Todos
-                .OrderBy(td => td.OrderIndex)
-                .Select(td => new TodoItemResponseDto(
-                    Id: td.Id,
-                    OrderIndex: td.OrderIndex,
-                    Description: td.Description,
-                    IsCompleted: td.IsCompleted,
-                    CreatedAtUtc: td.CreatedAtUtc,
-                    CompletedAtUtc: td.CompletedAtUtc
-                ))
-                .ToList()
-        )).ToList();
+        var dtos = tasks.Select(t => t.ToResponseDto()).ToList();
 
         _logger.ActiveTasksRetrieved(dtos.Count);
 

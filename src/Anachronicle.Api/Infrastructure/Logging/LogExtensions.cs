@@ -58,4 +58,52 @@ public static partial class LogExtensions
     /// </summary>
     [LoggerMessage(EventId = 10, Level = LogLevel.Information, Message = "Task {TaskId} was not found.")]
     public static partial void TaskNotFound(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs an informational message when a TaskUpdated event is broadcasted over SignalR.
+    /// </summary>
+    [LoggerMessage(EventId = 11, Level = LogLevel.Information, Message = "Broadcasted TaskUpdated event for task {TaskId} to SignalR clients.")]
+    public static partial void TaskUpdatedBroadcasted(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs a warning message when broadcasting a TaskUpdated event over SignalR fails.
+    /// </summary>
+    [LoggerMessage(EventId = 12, Level = LogLevel.Warning, Message = "Failed to broadcast TaskUpdated event for task {TaskId} to SignalR clients.")]
+    public static partial void TaskUpdatedBroadcastFailed(this ILogger logger, string taskId, Exception exception);
+
+    /// <summary>
+    /// Logs an informational message when a todo item completion state is updated.
+    /// </summary>
+    [LoggerMessage(EventId = 13, Level = LogLevel.Information, Message = "Updated todo {TodoId} on task {TaskId} to IsCompleted={IsCompleted}.")]
+    public static partial void TodoUpdated(this ILogger logger, int todoId, string taskId, bool isCompleted);
+
+    /// <summary>
+    /// Logs an informational message when a new todo item is added to a task.
+    /// </summary>
+    [LoggerMessage(EventId = 14, Level = LogLevel.Information, Message = "Added todo {TodoId} to task {TaskId} at order index {OrderIndex}.")]
+    public static partial void TodoAdded(this ILogger logger, int todoId, string taskId, int orderIndex);
+
+    /// <summary>
+    /// Logs an informational message when a task lifecycle status transitions.
+    /// </summary>
+    [LoggerMessage(EventId = 15, Level = LogLevel.Information, Message = "Transitioned task {TaskId} status from {PreviousStatus} to {NewStatus}.")]
+    public static partial void TaskStatusUpdated(this ILogger logger, string taskId, string previousStatus, string newStatus);
+
+    /// <summary>
+    /// Logs an informational message when a task living context summary is updated.
+    /// </summary>
+    [LoggerMessage(EventId = 16, Level = LogLevel.Information, Message = "Updated context summary for task {TaskId} ({ContextLength} chars).")]
+    public static partial void TaskContextUpdated(this ILogger logger, string taskId, int contextLength);
+
+    /// <summary>
+    /// Logs an informational message when a chronological progress note is appended to a task.
+    /// </summary>
+    [LoggerMessage(EventId = 17, Level = LogLevel.Information, Message = "Added note {NoteId} to task {TaskId} by {Author}.")]
+    public static partial void TaskNoteAdded(this ILogger logger, int noteId, string taskId, string author);
+
+    /// <summary>
+    /// Logs an informational message when chronological task notes are retrieved.
+    /// </summary>
+    [LoggerMessage(EventId = 18, Level = LogLevel.Information, Message = "Retrieved {ReturnedCount} of {TotalCount} notes for task {TaskId}.")]
+    public static partial void TaskNotesRetrieved(this ILogger logger, string taskId, int returnedCount, int totalCount);
 }

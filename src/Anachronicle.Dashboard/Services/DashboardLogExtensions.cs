@@ -60,7 +60,7 @@ public static partial class DashboardLogExtensions
     public static partial void RealtimeTaskCreatedReceived(this ILogger logger, string taskId);
 
     /// <summary>
-    /// Logs a warning when a real-time subscriber fails to process a TaskCreated event.
+    /// Logs a warning when a real-time subscriber fails to process a task event.
     /// </summary>
     [LoggerMessage(EventId = 110, Level = LogLevel.Warning, Message = "Real-time subscriber failed while processing task event")]
     public static partial void RealtimeSubscriberFailed(this ILogger logger, Exception exception);
@@ -76,4 +76,22 @@ public static partial class DashboardLogExtensions
     /// </summary>
     [LoggerMessage(EventId = 112, Level = LogLevel.Warning, Message = "Failed to fetch detail for task {TaskId} from Anachronicle API")]
     public static partial void TaskDetailFetchFailed(this ILogger logger, string taskId, Exception exception);
+
+    /// <summary>
+    /// Logs an informational message when a real-time TaskUpdated event is received.
+    /// </summary>
+    [LoggerMessage(EventId = 113, Level = LogLevel.Information, Message = "Real-time TaskUpdated event received for task {TaskId}")]
+    public static partial void RealtimeTaskUpdatedReceived(this ILogger logger, string taskId);
+
+    /// <summary>
+    /// Logs an informational message when task notes are successfully fetched.
+    /// </summary>
+    [LoggerMessage(EventId = 114, Level = LogLevel.Information, Message = "Successfully fetched {Count} of {TotalCount} notes for task {TaskId} from API")]
+    public static partial void TaskNotesFetchSucceeded(this ILogger logger, string taskId, int count, int totalCount);
+
+    /// <summary>
+    /// Logs a warning when fetching task notes from the API fails.
+    /// </summary>
+    [LoggerMessage(EventId = 115, Level = LogLevel.Warning, Message = "Failed to fetch notes for task {TaskId} from Anachronicle API")]
+    public static partial void TaskNotesFetchFailed(this ILogger logger, string taskId, Exception exception);
 }
