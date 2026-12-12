@@ -38,4 +38,29 @@ public class TaskTools
         var result = await _mediator.Send(command, cancellationToken);
         return result.ToCallToolResult(r => r.Message);
     }
+
+    /// <summary>
+    /// Lists all non-completed tasks as a compact Markdown summary without full context.
+    /// </summary>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown list of active tasks.</returns>
+    [McpServerTool(Name = "task_list_active"), Description("Lists all non-completed tasks as a compact Markdown summary without full context.")]
+    public Task<CallToolResult> ListActiveTasks(CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// Retrieves the full read-only context, metadata, todos, and parent/sub-task links for any task.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown snapshot of the task or error details.</returns>
+    [McpServerTool(Name = "task_get"), Description("Retrieves the full read-only context, metadata, todos, and parent/sub-task links for any task (e.g. TSK-1 or 1).")]
+    public Task<CallToolResult> GetTask(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
 }

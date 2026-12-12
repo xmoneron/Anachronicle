@@ -113,4 +113,13 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
         matchingTask!.Todos.Should().HaveCount(3);
         matchingTask.Todos.Select(t => t.Description).Should().ContainInOrder("Step 1", "Step 2", "Step 3");
     }
+
+    [Fact(Skip = "Walking skeleton — Step 3")]
+    public Task GetTaskById_WhenTaskExists_ReturnsOkWithFullDetail() => Task.CompletedTask;
+
+    [Fact(Skip = "Walking skeleton — Step 3")]
+    public Task GetTaskById_WhenFormatIsInvalid_ReturnsBadRequest() => Task.CompletedTask;
+
+    [Fact(Skip = "Walking skeleton — Step 3")]
+    public Task GetTaskById_WhenTaskDoesNotExist_ReturnsNotFound() => Task.CompletedTask;
 }

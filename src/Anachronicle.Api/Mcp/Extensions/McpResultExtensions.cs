@@ -40,6 +40,20 @@ public static class McpResultExtensions
     }
 
     /// <summary>
+    /// Converts a typed <see cref="Result{TValue}"/> into a token-efficient Markdown-only MCP <see cref="CallToolResult"/> without structured JSON duplication.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the successful result payload.</typeparam>
+    /// <param name="result">The result instance to convert.</param>
+    /// <param name="markdownFormatter">The formatter function that converts the successful payload into compact Markdown.</param>
+    /// <returns>A populated <see cref="CallToolResult"/> containing either Markdown text or error details.</returns>
+    public static CallToolResult ToMarkdownToolResult<TValue>(
+        this Result<TValue> result,
+        Func<TValue, string> markdownFormatter)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
     /// Converts a parameterless <see cref="Result"/> into an MCP <see cref="CallToolResult"/>.
     /// </summary>
     /// <param name="result">The result instance to convert.</param>

@@ -1,4 +1,5 @@
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
+using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,5 +43,20 @@ public class TasksController : ControllerBase
         }
 
         return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Retrieves the full read-only details, context, checklist items, and relationships of a specific task.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>An HTTP 200 result containing the task details, or 400/404 problem details on failure.</returns>
+    [HttpGet("{taskId}")]
+    [ProducesResponseType(typeof(TaskDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public Task<IActionResult> GetTaskById(string taskId, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
     }
 }
