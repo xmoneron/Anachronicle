@@ -35,7 +35,10 @@ builder.Services.AddDbContext<AnachronicleDbContext>(options =>
 });
 
 // Mediator, Pipeline Behaviors & FluentValidation
-builder.Services.AddMediator();
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+});
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddValidatorsFromAssemblyContaining<TaskInitializeCommandValidator>();
 

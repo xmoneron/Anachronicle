@@ -25,4 +25,8 @@
     <InternalsVisibleTo Include="Anachronicle.Tests.Unit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="../../skills/**/*" Link="skills/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

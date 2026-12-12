@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -157,6 +158,39 @@ public partial class TaskLiveTrackingE2EIntegrationTests : IClassFixture<CustomW
 
         (await httpClient.GetAsync($"/api/tasks/{taskId}/notes?offset=5")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await httpClient.GetAsync("/api/tasks/TSK-999999/notes")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task SkillEndpoint_ServesReadmeIndexAndDownloadableZipArchive()
+    {
+        using var httpClient = _factory.CreateClient();
+
+        using var readmeResponse = await httpClient.GetAsync("/skills");
+        readmeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        readmeResponse.Content.Headers.ContentType?.MediaType.Should().Be("text/markdown");
+        readmeResponse.Content.Headers.ContentType?.CharSet.Should().Be("utf-8");
+
+        var readme = await readmeResponse.Content.ReadAsStringAsync();
+        readme.Should().Contain("# Anachronicle Agent Skills")
+            .And.Contain("/skills/anachronicle-mcp.zip");
+
+        using var zipResponse = await httpClient.GetAsync("/skills/anachronicle-mcp.zip");
+        zipResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        zipResponse.Content.Headers.ContentType?.MediaType.Should().Be("application/zip");
+
+        await using var zipStream = await zipResponse.Content.ReadAsStreamAsync();
+        using var archive = new ZipArchive(zipStream, ZipArchiveMode.Read);
+        var entry = archive.GetEntry("SKILL.md");
+        entry.Should().NotBeNull();
+
+        using var reader = new StreamReader(entry!.Open());
+        var skillContent = await reader.ReadToEndAsync();
+        skillContent.Should().Contain("name: anachronicle-mcp")
+            .And.Contain("[note #id]")
+            .And.Contain("lastKnownUpdatedAtUtc");
+
+        using var missingResponse = await httpClient.GetAsync("/skills/unknown-skill.zip");
+        missingResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     private static string GetMarkdown(CallToolResult result) =>
