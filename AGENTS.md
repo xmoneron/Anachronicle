@@ -9,8 +9,8 @@ Exceptions:
 
 ## Language & Tone
 
-- **User communication**: French, concise and direct (no filler).
-- **Code, comments, docs, identifiers**: English.
+- **User communication, Antigravity artifacts & working drafts (`.ai/` — e.g., `arch.md`, `plan.md`)**: French, concise and direct (no filler).
+- **Code, comments, repo docs (`docs/`), identifiers**: English.
 
 ## Project Context
 
