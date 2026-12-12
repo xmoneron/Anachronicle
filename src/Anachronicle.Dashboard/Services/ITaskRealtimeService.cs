@@ -23,6 +23,11 @@ public interface ITaskRealtimeService : IAsyncDisposable
     event Func<TaskViewModel, Task>? OnTaskCreated;
 
     /// <summary>
+    /// Event triggered when an existing task is updated and broadcasted by the server.
+    /// </summary>
+    event Func<TaskViewModel, Task>? OnTaskUpdated;
+
+    /// <summary>
     /// Event triggered when the SignalR connection state changes.
     /// </summary>
     event Action<RealtimeConnectionState>? OnStateChanged;

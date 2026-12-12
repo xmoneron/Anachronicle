@@ -94,4 +94,15 @@ public class TaskService : ITaskService
             return new TaskDetailFetchResult(false, null, ErrorMessage: ex.Message);
         }
     }
+
+    /// <summary>
+    /// Retrieves paginated chronological activity journal notes for a specific task from the API.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1 or 1).</param>
+    /// <param name="limit">Optional maximum number of most recent notes to return.</param>
+    /// <param name="offset">Optional number of most recent notes to skip for pagination.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A result containing the paginated notes if found, or error/not-found details.</returns>
+    public Task<TaskNotesFetchResult> GetTaskNotesAsync(string taskId, int? limit = null, int? offset = null, CancellationToken cancellationToken = default)
+        => throw new NotImplementedException();
 }

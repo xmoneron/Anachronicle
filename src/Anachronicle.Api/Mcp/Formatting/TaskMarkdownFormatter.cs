@@ -1,21 +1,23 @@
 using System.Globalization;
 using System.Text;
+using Anachronicle.Api.Application.Tasks.Commands.AddTaskNote;
+using Anachronicle.Api.Application.Tasks.Commands.AddTodo;
+using Anachronicle.Api.Application.Tasks.Commands.UpdateTaskContext;
+using Anachronicle.Api.Application.Tasks.Commands.UpdateTaskStatus;
+using Anachronicle.Api.Application.Tasks.Commands.UpdateTodo;
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasksSummary;
 using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
+using Anachronicle.Api.Application.Tasks.Queries.GetTaskNotes;
 
 namespace Anachronicle.Api.Mcp.Formatting;
 
 /// <summary>
-/// Formats task DTOs into compact, token-efficient Markdown payloads for MCP tool responses.
+/// Formats task DTOs and mutation results into compact, token-efficient Markdown payloads for MCP tool responses.
 /// </summary>
-public static class TaskMarkdownFormatter
+public sealed class TaskMarkdownFormatter : ITaskMarkdownFormatter
 {
-    /// <summary>
-    /// Formats a list of active task summaries as a compact Markdown overview.
-    /// </summary>
-    /// <param name="tasks">The active task summaries to format.</param>
-    /// <returns>A compact Markdown string listing the active tasks.</returns>
-    public static string FormatActiveList(IReadOnlyList<ActiveTaskSummaryDto> tasks)
+    /// <inheritdoc />
+    public string FormatActiveList(IReadOnlyList<ActiveTaskSummaryDto> tasks)
     {
         if (tasks.Count == 0)
         {
@@ -39,12 +41,8 @@ public static class TaskMarkdownFormatter
         return sb.ToString().TrimEnd();
     }
 
-    /// <summary>
-    /// Formats a detailed task record as a structured Markdown snapshot.
-    /// </summary>
-    /// <param name="task">The full task detail DTO to format.</param>
-    /// <returns>A compact Markdown string containing metadata, context, todos, and task links.</returns>
-    public static string FormatTaskDetail(TaskDetailDto task)
+    /// <inheritdoc />
+    public string FormatTaskDetail(TaskDetailDto task)
     {
         var sb = new StringBuilder();
         sb.AppendLine($"# {task.TaskId}: {task.Title}");
@@ -102,4 +100,22 @@ public static class TaskMarkdownFormatter
 
         return sb.ToString().TrimEnd();
     }
+
+    /// <inheritdoc />
+    public string FormatTaskNotes(TaskNotesDto notes) => throw new NotImplementedException();
+
+    /// <inheritdoc />
+    public string FormatTodoUpdated(UpdateTodoResult result) => throw new NotImplementedException();
+
+    /// <inheritdoc />
+    public string FormatTodoAdded(AddTodoResult result) => throw new NotImplementedException();
+
+    /// <inheritdoc />
+    public string FormatStatusUpdated(UpdateTaskStatusResult result) => throw new NotImplementedException();
+
+    /// <inheritdoc />
+    public string FormatContextUpdated(UpdateTaskContextResult result) => throw new NotImplementedException();
+
+    /// <inheritdoc />
+    public string FormatNoteAdded(AddTaskNoteResult result) => throw new NotImplementedException();
 }

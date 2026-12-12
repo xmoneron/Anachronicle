@@ -13,11 +13,13 @@ namespace Anachronicle.Tests.Unit.Mcp;
 /// </summary>
 public class TaskMarkdownFormatterTests
 {
+    private readonly TaskMarkdownFormatter _formatter = new();
+
     [Fact]
     public void FormatActiveList_WhenEmpty_ReturnsEmptyStateMessage()
     {
         // Act
-        var markdown = TaskMarkdownFormatter.FormatActiveList([]);
+        var markdown = _formatter.FormatActiveList([]);
 
         // Assert
         markdown.Should().Be("No active tasks.");
@@ -35,7 +37,7 @@ public class TaskMarkdownFormatterTests
         ];
 
         // Act
-        var markdown = TaskMarkdownFormatter.FormatActiveList(tasks);
+        var markdown = _formatter.FormatActiveList(tasks);
 
         // Assert
         markdown.Should().Contain("# Active Tasks (2)");
@@ -70,10 +72,11 @@ public class TaskMarkdownFormatterTests
             SubTasks:
             [
                 new TaskReferenceDto("TSK-11", "Sub-task A", "Open")
-            ]);
+            ],
+            NotesCount: 0);
 
         // Act
-        var markdown = TaskMarkdownFormatter.FormatTaskDetail(dto);
+        var markdown = _formatter.FormatTaskDetail(dto);
 
         // Assert
         markdown.Should().Contain("# TSK-10: Implement handoff");

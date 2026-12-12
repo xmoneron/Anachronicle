@@ -74,4 +74,9 @@ public class TaskRecord
     /// Gets or sets the collection of checklist items associated with this task.
     /// </summary>
     public List<TodoItem> Todos { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the collection of chronological activity notes associated with this task.
+    /// </summary>
+    public List<TaskNote> Notes { get; set; } = [];
 }

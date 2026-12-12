@@ -39,5 +39,6 @@ internal static class TaskDetailProjections
                 "TSK-" + st.Id,
                 st.Title,
                 st.Status.ToString()))
-            .ToList());
+            .ToList(),
+        0);
 }

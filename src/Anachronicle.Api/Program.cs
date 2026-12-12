@@ -2,6 +2,7 @@ using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 using Anachronicle.Api.Common.Behaviors;
 using Anachronicle.Api.Hubs;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Api.Mcp.Formatting;
 using FluentValidation;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,7 @@ builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavi
 builder.Services.AddValidatorsFromAssemblyContaining<TaskInitializeCommandValidator>();
 
 // MCP Server registration
+builder.Services.AddSingleton<ITaskMarkdownFormatter, TaskMarkdownFormatter>();
 builder.Services
     .AddMcpServer(options =>
     {

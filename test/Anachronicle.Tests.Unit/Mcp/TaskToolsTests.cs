@@ -3,6 +3,7 @@ using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasksSummary;
 using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
 using Anachronicle.Api.Common.Results;
+using Anachronicle.Api.Mcp.Formatting;
 using Anachronicle.Api.Mcp.Tools;
 using FluentAssertions;
 using Mediator;
@@ -18,6 +19,7 @@ namespace Anachronicle.Tests.Unit.Mcp;
 public class TaskToolsTests
 {
     private readonly IMediator _mediator = Substitute.For<IMediator>();
+    private readonly ITaskMarkdownFormatter _formatter = new TaskMarkdownFormatter();
 
     [Fact]
     public async Task InitializeTask_WhenMediatorSucceeds_ReturnsSuccessCallToolResult()
@@ -36,7 +38,7 @@ public class TaskToolsTests
         _mediator.Send(command, Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<TaskInitializeResult>.Success(expectedResult)));
 
-        var tools = new TaskTools(_mediator);
+        var tools = new TaskTools(_mediator, _formatter);
 
         // Act
         var result = await tools.InitializeTask(command);
@@ -62,7 +64,7 @@ public class TaskToolsTests
         _mediator.Send(command, Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<TaskInitializeResult>.Failure(error)));
 
-        var tools = new TaskTools(_mediator);
+        var tools = new TaskTools(_mediator, _formatter);
 
         // Act
         var result = await tools.InitializeTask(command);
@@ -87,7 +89,7 @@ public class TaskToolsTests
         _mediator.Send(Arg.Any<GetActiveTasksSummaryQuery>(), Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<IReadOnlyList<ActiveTaskSummaryDto>>.Success(summaries)));
 
-        var tools = new TaskTools(_mediator);
+        var tools = new TaskTools(_mediator, _formatter);
 
         // Act
         var result = await tools.ListActiveTasks();
@@ -109,7 +111,7 @@ public class TaskToolsTests
         _mediator.Send(Arg.Is<GetTaskByIdQuery>(q => q.TaskId == "TSK-99"), Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<TaskDetailDto>.Failure(error)));
 
-        var tools = new TaskTools(_mediator);
+        var tools = new TaskTools(_mediator, _formatter);
 
         // Act
         var result = await tools.GetTask("TSK-99");

@@ -15,6 +15,7 @@ namespace Anachronicle.Dashboard.Models;
 /// <param name="CompletedAtUtc">Timestamp (UTC) when the task was completed, if applicable.</param>
 /// <param name="Todos">The ordered collection of checklist items associated with this task.</param>
 /// <param name="SubTasks">The collection of lightweight sub-task references.</param>
+/// <param name="NotesCount">The total number of chronological activity notes attached to this task.</param>
 public record TaskDetailViewModel(
     string TaskId,
     string Title,
@@ -27,5 +28,6 @@ public record TaskDetailViewModel(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? CompletedAtUtc,
     IReadOnlyList<TodoItemViewModel> Todos,
-    IReadOnlyList<TaskReferenceViewModel> SubTasks
+    IReadOnlyList<TaskReferenceViewModel> SubTasks,
+    int NotesCount = 0
 );

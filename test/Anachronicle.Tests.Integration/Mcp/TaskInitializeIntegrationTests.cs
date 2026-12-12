@@ -2,6 +2,7 @@ using System.Text.Json;
 using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Api.Mcp.Formatting;
 using Anachronicle.Api.Mcp.Tools;
 using Anachronicle.Tests.Integration.Infrastructure;
 using FluentAssertions;
@@ -51,7 +52,8 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         var command = new TaskInitializeCommand(
             Title: "Implement task initialization",
@@ -95,7 +97,8 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         var command = new TaskInitializeCommand(
             Title: "Task with Todos",
@@ -130,7 +133,8 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var dbContext = scope.ServiceProvider.GetRequiredService<AnachronicleDbContext>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         var parentResult = await tools.InitializeTask(new TaskInitializeCommand("Parent Epic Task", "Parent DoD"));
         parentResult.StructuredContent.Should().NotBeNull();
@@ -157,7 +161,8 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
         // Arrange
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         // Act
         var result = await tools.InitializeTask(new TaskInitializeCommand("Orphan Task", "DoD", ParentTaskId: "TSK-99999"));
@@ -176,7 +181,8 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
         // Arrange
         using var scope = CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        var tools = new TaskTools(mediator);
+        var formatter = scope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
+        var tools = new TaskTools(mediator, formatter);
 
         // Act
         var result = await tools.InitializeTask(new TaskInitializeCommand(Title: "", Objective: ""));

@@ -48,6 +48,7 @@ public class AnachronicleDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Ignore(e => e.TaskId);
+            entity.Ignore(e => e.Notes);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Objective).IsRequired();
             entity.Property(e => e.Type).HasConversion<string>().HasMaxLength(32).IsRequired();

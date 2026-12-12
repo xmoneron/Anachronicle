@@ -17,14 +17,17 @@ namespace Anachronicle.Api.Mcp.Tools;
 public class TaskTools
 {
     private readonly IMediator _mediator;
+    private readonly ITaskMarkdownFormatter _formatter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskTools"/> class.
     /// </summary>
-    /// <param name="mediator">The mediator instance for dispatching CQRS commands.</param>
-    public TaskTools(IMediator mediator)
+    /// <param name="mediator">The mediator instance for dispatching CQRS commands and queries.</param>
+    /// <param name="formatter">The Markdown formatter for MCP tool responses.</param>
+    public TaskTools(IMediator mediator, ITaskMarkdownFormatter formatter)
     {
         _mediator = mediator;
+        _formatter = formatter;
     }
 
     /// <summary>
@@ -51,7 +54,7 @@ public class TaskTools
     public async Task<CallToolResult> ListActiveTasks(CancellationToken cancellationToken = default)
     {
         var result = await _mediator.Send(new GetActiveTasksSummaryQuery(), cancellationToken);
-        return result.ToMarkdownToolResult(TaskMarkdownFormatter.FormatActiveList);
+        return result.ToMarkdownToolResult(_formatter.FormatActiveList);
     }
 
     /// <summary>
@@ -66,6 +69,92 @@ public class TaskTools
         CancellationToken cancellationToken = default)
     {
         var result = await _mediator.Send(new GetTaskByIdQuery(taskId), cancellationToken);
-        return result.ToMarkdownToolResult(TaskMarkdownFormatter.FormatTaskDetail);
+        return result.ToMarkdownToolResult(_formatter.FormatTaskDetail);
     }
+
+    /// <summary>
+    /// Toggles the completion state of a specific todo item belonging to a task.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="todoId">The todo item identifier shown as [#id] in <c>task_get</c>.</param>
+    /// <param name="isCompleted">The target completion state.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
+    [McpServerTool(Name = "task_update_todo"), Description("Toggles completion state of a specific todo item (use [#id] from task_get).")]
+    public Task<CallToolResult> UpdateTodo(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("Todo item identifier shown as [#id] in task_get.")] int todoId,
+        [Description("Target completion state (true = completed, false = pending).")] bool isCompleted,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Appends a new pending todo item to a task checklist.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="description">The actionable description of the todo item.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
+    [McpServerTool(Name = "task_add_todo"), Description("Appends a new pending todo item to a task checklist.")]
+    public Task<CallToolResult> AddTodo(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("Actionable description of the todo item.")] string description,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Transitions a task to a new lifecycle status.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="status">The target status (Open, InProgress, Paused, Blocked, or Completed).</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
+    [McpServerTool(Name = "task_update_status"), Description("Transitions a task to a new lifecycle status (Open, InProgress, Paused, Blocked, Completed).")]
+    public Task<CallToolResult> UpdateTaskStatus(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("Target status: Open, InProgress, Paused, Blocked, or Completed.")] string status,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Updates the living Markdown context summary of a task, with optional timing-conflict detection.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="contextSummary">The new Markdown context summary.</param>
+    /// <param name="expectedUpdatedAtUtc">Optional ISO-8601 UTC timestamp from the last <c>task_get</c> to detect timing conflicts.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
+    [McpServerTool(Name = "task_update_context"), Description("Updates the living Markdown ContextSummary of a task. Pass expectedUpdatedAtUtc to detect concurrent timing conflicts.")]
+    public Task<CallToolResult> UpdateTaskContext(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("New Markdown context summary replacing the previous summary.")] string contextSummary,
+        [Description("Optional ISO-8601 UTC timestamp from last task_get to detect timing conflicts.")] DateTimeOffset? expectedUpdatedAtUtc = null,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Appends a timestamped progress note to a task activity journal.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="content">The Markdown or plain-text note content.</param>
+    /// <param name="author">Optional author name (defaults to <c>"Agent"</c>).</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
+    [McpServerTool(Name = "task_add_note"), Description("Appends a timestamped progress note to the task activity journal.")]
+    public Task<CallToolResult> AddTaskNote(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("Markdown or plain-text note content.")] string content,
+        [Description("Optional author name (defaults to 'Agent').")] string? author = null,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Retrieves the chronological activity journal notes for a task on demand with optional pagination.
+    /// </summary>
+    /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
+    /// <param name="limit">Optional maximum number of most recent notes to return.</param>
+    /// <param name="offset">Optional number of most recent notes to skip for pagination.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown notes journal or error details.</returns>
+    [McpServerTool(Name = "task_list_notes"), Description("Retrieves the chronological activity journal notes for a task on demand with optional pagination.")]
+    public Task<CallToolResult> ListTaskNotes(
+        [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
+        [Description("Optional maximum number of most recent notes to return.")] int? limit = null,
+        [Description("Optional number of most recent notes to skip for pagination (default 0).")] int? offset = null,
+        CancellationToken cancellationToken = default) => throw new NotImplementedException();
 }

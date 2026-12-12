@@ -92,6 +92,13 @@ public class TaskRealtimeService : ITaskRealtimeService, IHostedService
     public event Func<TaskViewModel, Task>? OnTaskCreated;
 
     /// <inheritdoc />
+    public event Func<TaskViewModel, Task>? OnTaskUpdated
+    {
+        add { }
+        remove { }
+    }
+
+    /// <inheritdoc />
     public event Action<RealtimeConnectionState>? OnStateChanged;
 
     /// <summary>
