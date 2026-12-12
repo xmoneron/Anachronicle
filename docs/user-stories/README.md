@@ -20,7 +20,7 @@ This directory maintains the source of truth for Anachronicle functional require
 | ID | File | Title | Status | Linked UCs |
 |---|---|---|---|---|
 | **US-01** | [`US-01-task-initialization.md`](./US-01-task-initialization.md) | Task Initialization & Context Capture | `Completed` | UC-01, UC-02, UC-03 |
-| **US-02** | [`US-02-cross-agent-handoff.md`](./US-02-cross-agent-handoff.md) | Cross-Agent Context Resumption & Hand-off | `Draft` | UC-01 |
+| **US-02** | [`US-02-cross-agent-handoff.md`](./US-02-cross-agent-handoff.md) | Cross-Agent Context Resumption & Hand-off | `Refining` | UC-01, UC-03 |
 | **US-03** | [`US-03-live-progress-tracking.md`](./US-03-live-progress-tracking.md) | Live Progress Tracking & Journaling | `Draft` | UC-01, UC-02 |
 | **US-04** | [`US-04-blazor-dashboard-fallback.md`](./US-04-blazor-dashboard-fallback.md) | Blazor Dashboard & Human Fallback | `Draft` | UC-02 |
 | **US-05** | [`US-05-daily-standup-summary.md`](./US-05-daily-standup-summary.md) | Automated Daily Standup Summary | `Draft` | UC-04 |
