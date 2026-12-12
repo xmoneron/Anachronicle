@@ -28,8 +28,8 @@ This directory maintains the source of truth for Anachronicle functional require
 ---
 
 ## Lifecycle of a User Story
-1. `Draft`: Initial concept and high-level acceptance criteria formulated.
-2. `Refining`: Technical design explored via `architecture-discovery`.
-3. `ReadyForIssue`: Specifications complete, ready to generate one or more GitHub issues.
-4. `InDevelopment`: Associated issues are being implemented via `issue-workflow`.
+1. `Draft`: Initial concept and high-level acceptance criteria formulated via `functional-discovery`.
+2. `Refining`: Contract-first C# design explored via `dev-arch` (`.ai/us-xx/arch.md`).
+3. `ReadyForDev`: Contracts validated and Rolling Wave plan prepared via `dev-plan` (`.ai/us-xx/plan.md`).
+4. `InDevelopment`: Implemented incrementally on a dedicated `us-xx` branch via `dev-step`.
 5. `Completed`: All acceptance criteria and integration tests verified.

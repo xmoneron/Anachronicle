@@ -41,7 +41,7 @@ A developer switches from VS Code (where an investigation occurred) to Visual St
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `architecture-discovery`)*
+*(To be elaborated with `dev-arch`)*
 
 ---
 

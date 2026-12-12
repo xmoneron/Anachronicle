@@ -32,13 +32,13 @@ When an agent misinterprets a step, or when an action is purely human (such as s
 - [ ] **AC-1 (Task Overview)**: Dashboard lists all active tasks with progress indication (e.g., `3/5 todos completed`).
 - [ ] **AC-2 (Interactive Checklist)**: Users can directly check/uncheck todos via the web UI.
 - [ ] **AC-3 (Manual Override)**: Users can change task status (`Open`, `Paused`, `Completed`, `Blocked`) and add manual notes.
-- [ ] **AC-4 (Responsive & Clean)**: Fast local loading backed by the same SQLite database as the MCP server.
+- [ ] **AC-4 (Responsive & Clean)**: Fast local loading backed by the same PostgreSQL database as the MCP server.
 
 ---
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `architecture-discovery`)*
+*(To be elaborated with `dev-arch`)*
 
 ---
 

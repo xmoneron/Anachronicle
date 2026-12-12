@@ -42,7 +42,7 @@ Every morning before the team standup meeting, the developer needs a clear recap
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `architecture-discovery`)*
+*(To be elaborated with `dev-arch`)*
 
 ---
 

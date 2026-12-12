@@ -38,7 +38,7 @@ During development, agents validate steps, discover unexpected edge cases, or id
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `architecture-discovery`)*
+*(To be elaborated with `dev-arch`)*
 
 ---
 

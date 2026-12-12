@@ -1,70 +1,36 @@
 ---
 name: functional-discovery
 description: >-
-  Framework for functional exploration, challenge, and design for Anachronicle.
-  Use this skill to conduct Socratic brainstorming sessions, surface real-world
-  use cases, provide opinionated expert advice, and convert insights into User Stories
-  ready for the backlog with minimal token overhead.
+  Lean functional sparring and User Story framing for Anachronicle.
+  Conducts a targeted interview to stress-test workflows and outputs
+  docs/user-stories/US-xx-<slug>.md before dev-arch.
 ---
 
-# Functional Discovery & Use Case Workshop
+# Functional Discovery
 
-This skill governs functional ideation and requirements framing prior to writing technical code.
-The agent acts as an active co-designer: challenging assumptions, expressing strong recommendations, and optimizing day-to-day user workflows.
+Challenge functional ideas through a short interactive interview before freezing specs in `docs/user-stories/US-xx-<slug>.md`.
 
----
+## 1. Sparring & Interview
 
-## Part 1 — Socratic Exchange & Use Case Brainstorming
+- **Workflow First**: Resolve user workflows and ergonomics before C# contracts, PostgreSQL schemas, or endpoints.
+- **Interactive Decisions**: Use `ask_question` (1–2 key trade-offs per turn) to converge fast instead of writing long prose.
+- **Anachronicle Stress-Tests**:
+  - *Priority interrupt*: what happens if the user switches context mid-task?
+  - *Human fallback*: can the user unblock or override via the Blazor Dashboard with zero LLM tokens?
+  - *Multi-IDE / multi-agent*: does hand-off work cleanly across agents without bloating MCP token payloads?
+- **Cut Overhead**: Push back immediately on features that add maintenance without clear daily workflow value.
 
-### 1.1 Agent Posture
-- **Business/User Focus First**: Explore workflows and user needs before discussing C# classes, SQLite schemas, or endpoints.
-- **Active Sparring Partner**: Ask targeted questions grounded in the developer's concrete daily scenarios.
-- **"What If..." Technique (Stress-testing scenarios)**:
-  - *What if the user is interrupted by an urgent production issue?*
-  - *What if the AI agent hallucinates or makes mistakes? (Human-in-the-loop fallback)*
-  - *What if the next action must be performed by a human (e.g. email, team sync)?*
-  - *What if multiple IDEs/contexts are involved (VS Code, Visual Studio, terminal)?*
+## 2. Output (`docs/user-stories/US-xx-<slug>.md`)
 
-### 1.2 Opinionated Guidance
-- **Strong, tailored stance**: The agent must never remain passive or indifferent.
-  Evaluate every idea through the lens of **personal workflow ergonomics**: Is it
-  frictionless, pleasant, and easy to maintain?
-- **Cut unnecessary complexity**: Warn immediately if an idea adds overhead
-  without tangible value.
-- **Clear recommendations**: Given alternatives, always recommend the cleanest
-  and most direct path.
+Keep each story compact with these sections:
+- Header metadata: `Status` (`Draft` | `Refining`), `Priority`, `Linked Use Cases` (`UC-xx`), `Target Component`
+- `## 1. User Story` (*As a... / I want... / So that...*)
+- `## 2. Context & Scenarios` (concrete flow)
+- `## 3. Acceptance Criteria` (verifiable checklist)
+- `## 4. Technical Refinement & Architecture Notes` (`*(To be elaborated with `dev-arch`)*`)
 
-### 1.3 Compact Use Case (UC) Capture
-To minimize token consumption, summarize validated scenarios in a compact table:
+## 3. Gate & Handoff
 
-| ID | Title | Scenario Flow (Context ➡️ Action ➡️ Expected Outcome) | Actor Role (Human vs Agent) |
-|---|---|---|---|
-| UC-XX | <Title> | <Context> ➡️ <Action> ➡️ <Outcome> | <Actor assignment> |
-
----
-
-## Part 2 — User Story (US) Modeling
-
-Once use cases are established, convert them into testable User Stories:
-- **Compact format**:
-  - **Title**
-  - **User Story**: *As a... / I want... / So that...*
-  - **Acceptance Criteria**: Verifiable checklist or minimal Gherkin.
-  - **Linked Use Cases**: e.g., `Linked: UC-01, UC-02`
-
----
-
-## Part 3 — Deliverables & Living Documentation
-
-- **Living US Files**: Every refined story must result in creating or updating its dedicated file in `docs/user-stories/US-xx-<slug>.md` (Story, context, acceptance criteria, and status).
-- **Catalog Update**: Update `docs/user-stories/README.md` to reflect new Use Cases and story statuses (`Draft`, `Refining`, `ReadyForIssue`, `Done`).
-- **Direct Hand-off**: If the functional scope is self-contained with no major architectural risks, produce the GitHub Issue template for execution via `issue-workflow`.
-- **Bridge to Architecture Discovery**: If the feature introduces structural complexity (e.g. non-linear branching, real-time sync, concurrency), trigger the `architecture-discovery` skill before freezing specifications.
-
----
-
-## Token Optimization Rules
-
-1. **Concise conversational turns**: Avoid conversational fluff or repeated apologies. Keep chat answers under 150 words, focused on 1-2 key decisions.
-2. **Artifact-first persistence**: Store extensive use case matrices and analysis notes in markdown artifacts, avoiding repeated history in chat messages.
-3. **Tabular & targeted formats**: Use compact tables and explicit options with recommendations.
+1. **US Review Gate**: Present a full rendered preview of the US and wait for explicit user approval before writing to `docs/user-stories/`.
+2. **Catalog**: Update `docs/user-stories/README.md` (new `UC-xx` if any, and US status).
+3. **Handoff**: Transition to `dev-arch` on a dedicated `us-xx` branch once the story is validated.
