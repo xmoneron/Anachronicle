@@ -1,5 +1,5 @@
 using Anachronicle.Api.Application.Tasks.Events;
-using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
+using Anachronicle.Api.Application.Tasks.Mapping;
 using Anachronicle.Api.Common.Results;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Domain.Parsing;
@@ -91,28 +91,7 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
         _dbContext.Tasks.Add(task);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var responseDto = new TaskResponseDto(
-            TaskId: task.TaskId,
-            Title: task.Title,
-            Objective: task.Objective,
-            Type: task.Type.ToString(),
-            Status: task.Status.ToString(),
-            ContextSummary: task.ContextSummary,
-            ParentTaskId: task.ParentTaskId.HasValue ? $"TSK-{task.ParentTaskId.Value}" : null,
-            CreatedAtUtc: task.CreatedAtUtc,
-            UpdatedAtUtc: task.UpdatedAtUtc,
-            Todos: task.Todos
-                .OrderBy(t => t.OrderIndex)
-                .Select(t => new TodoItemResponseDto(
-                    Id: t.Id,
-                    OrderIndex: t.OrderIndex,
-                    Description: t.Description,
-                    IsCompleted: t.IsCompleted,
-                    CreatedAtUtc: t.CreatedAtUtc,
-                    CompletedAtUtc: t.CompletedAtUtc
-                ))
-                .ToList()
-        );
+        var responseDto = task.ToResponseDto();
 
         await _mediator.Publish(new TaskCreatedEvent(responseDto, now), cancellationToken);
 

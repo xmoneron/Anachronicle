@@ -76,11 +76,20 @@ public class TaskGetIntegrationTests : IClassFixture<CustomWebApplicationFactory
             ParentTaskId = task.Id
         };
         dbContext.Tasks.Add(subTask);
+        dbContext.TaskNotes.Add(new TaskNote
+        {
+            TaskRecordId = task.Id,
+            Content = "Migration verification note",
+            Author = "Agent"
+        });
         await dbContext.SaveChangesAsync();
 
         // Act
         using var execScope = CreateScope();
         var mediator = execScope.ServiceProvider.GetRequiredService<IMediator>();
+        var detailResult = await mediator.Send(new Anachronicle.Api.Application.Tasks.Queries.GetTaskById.GetTaskByIdQuery(task.TaskId));
+        detailResult.IsSuccess.Should().BeTrue();
+        detailResult.Value.NotesCount.Should().Be(1);
         var formatter = execScope.ServiceProvider.GetRequiredService<ITaskMarkdownFormatter>();
         var tools = new TaskTools(mediator, formatter);
         var result = await tools.GetTask(task.TaskId);

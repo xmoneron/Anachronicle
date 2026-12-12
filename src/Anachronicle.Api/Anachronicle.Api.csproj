@@ -21,4 +21,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Anachronicle.Tests.Unit" />
+  </ItemGroup>
+
 </Project>

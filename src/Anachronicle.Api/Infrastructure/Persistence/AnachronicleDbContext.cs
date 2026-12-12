@@ -32,6 +32,11 @@ public class AnachronicleDbContext : DbContext
     /// </summary>
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
+    /// <summary>
+    /// Gets the database set for chronological activity notes associated with tasks.
+    /// </summary>
+    public DbSet<TaskNote> TaskNotes => Set<TaskNote>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,7 +53,6 @@ public class AnachronicleDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Ignore(e => e.TaskId);
-            entity.Ignore(e => e.Notes);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Objective).IsRequired();
             entity.Property(e => e.Type).HasConversion<string>().HasMaxLength(32).IsRequired();
@@ -70,6 +74,11 @@ public class AnachronicleDbContext : DbContext
                 .WithOne(e => e.TaskRecord)
                 .HasForeignKey(e => e.TaskRecordId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(e => e.Notes)
+                .WithOne(e => e.TaskRecord)
+                .HasForeignKey(e => e.TaskRecordId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<TodoItem>(entity =>
@@ -82,6 +91,16 @@ public class AnachronicleDbContext : DbContext
             entity.Property(e => e.CompletedAtUtc);
 
             entity.HasIndex(e => e.TaskRecordId);
+        });
+
+        modelBuilder.Entity<TaskNote>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Content).IsRequired();
+            entity.Property(e => e.Author).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.CreatedAtUtc).IsRequired();
+
+            entity.HasIndex(e => new { e.TaskRecordId, e.CreatedAtUtc, e.Id });
         });
     }
 }
