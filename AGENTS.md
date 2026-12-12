@@ -1,12 +1,5 @@
 # Anachronicle — Project Rules
 
-## Absolute Rule
-
-**No repository file may be created, modified, or deleted without explicit user approval and prior review.**
-Exceptions:
-- Antigravity artifacts (agent brain directory)
-- Untracked working files inside `.ai/`
-
 ## Language & Tone
 
 - **User communication**: French, concise and direct (no filler).

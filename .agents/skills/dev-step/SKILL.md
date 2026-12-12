@@ -18,12 +18,10 @@ Execute **only** Step `X` from `.ai/us-xx/plan.md` with the smallest, cleanest p
 2. **Architecture Friction Circuit-Breaker**:
    - If a contract flaw, type friction, or EF Core/MCP constraint surfaces (especially during Step 1), **stop immediately**.
    - Report the exact friction in French with a concrete C# counter-proposal and wait for the user's call before proceeding.
-3. **Approval Gate**:
-   - Respect `AGENTS.md`: present the concise list of planned repo file edits and wait for explicit user approval before writing to `src/`, `test/`, or `docs/`.
-4. **Mandatory Verification** (after approved edits):
+3. **Mandatory Verification**:
    - `DOTNET_CLI_HOME=.dotnet dotnet format --verify-no-changes`
    - `DOTNET_CLI_HOME=.dotnet dotnet build`
    - `DOTNET_CLI_HOME=.dotnet dotnet test`
-5. **Handoff & Stop**:
+4. **Handoff & Stop**:
    - Mark Step `X` as `[x]` in `.ai/us-xx/plan.md`.
    - Summarize in 3–5 bullet points (files changed, check results, commit-ready) and **stop**. Never auto-start Step `X+1`.
