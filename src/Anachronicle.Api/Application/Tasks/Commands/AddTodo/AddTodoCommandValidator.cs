@@ -1,3 +1,4 @@
+using Anachronicle.Api.Application.Tasks.Validation;
 using FluentValidation;
 
 namespace Anachronicle.Api.Application.Tasks.Commands.AddTodo;
@@ -12,5 +13,10 @@ public class AddTodoCommandValidator : AbstractValidator<AddTodoCommand>
     /// </summary>
     public AddTodoCommandValidator()
     {
+        RuleFor(x => x.TaskId).MustBeValidTaskId();
+
+        RuleFor(x => x.Description)
+            .NotEmpty()
+            .WithMessage("Todo description is required and cannot be empty.");
     }
 }

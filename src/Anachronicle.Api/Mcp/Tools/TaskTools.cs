@@ -114,18 +114,21 @@ public class TaskTools
         CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
     /// <summary>
-    /// Updates the living Markdown context summary of a task, with optional timing-conflict detection.
+    /// Updates the living Markdown context summary of a task, with optional optimistic concurrency detection.
     /// </summary>
     /// <param name="taskId">The task identifier (e.g. TSK-1, #1, or 1).</param>
     /// <param name="contextSummary">The new Markdown context summary.</param>
-    /// <param name="expectedUpdatedAtUtc">Optional ISO-8601 UTC timestamp from the last <c>task_get</c> to detect timing conflicts.</param>
+    /// <param name="lastKnownUpdatedAtUtc">
+    /// Optional ISO-8601 UTC <c>Updated</c> timestamp last observed via <c>task_get</c>.
+    /// If another agent modified the task since this timestamp, the update is rejected with a concurrency conflict instead of overwriting.
+    /// </param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     /// <returns>A <see cref="CallToolResult"/> containing the compact Markdown confirmation or error details.</returns>
-    [McpServerTool(Name = "task_update_context"), Description("Updates the living Markdown ContextSummary of a task. Pass expectedUpdatedAtUtc to detect concurrent timing conflicts.")]
+    [McpServerTool(Name = "task_update_context"), Description("Updates the living Markdown ContextSummary of a task. Pass lastKnownUpdatedAtUtc (the Updated timestamp from your last task_get) to prevent overwriting concurrent updates.")]
     public Task<CallToolResult> UpdateTaskContext(
         [Description("Task identifier (e.g. TSK-1, #1, or 1).")] string taskId,
         [Description("New Markdown context summary replacing the previous summary.")] string contextSummary,
-        [Description("Optional ISO-8601 UTC timestamp from last task_get to detect timing conflicts.")] DateTimeOffset? expectedUpdatedAtUtc = null,
+        [Description("Optional ISO-8601 UTC Updated timestamp last observed via task_get; rejects the update if the task changed since then.")] DateTimeOffset? lastKnownUpdatedAtUtc = null,
         CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
     /// <summary>

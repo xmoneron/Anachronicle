@@ -1,3 +1,4 @@
+using Anachronicle.Api.Application.Tasks.Validation;
 using FluentValidation;
 
 namespace Anachronicle.Api.Application.Tasks.Commands.UpdateTodo;
@@ -12,5 +13,10 @@ public class UpdateTodoCommandValidator : AbstractValidator<UpdateTodoCommand>
     /// </summary>
     public UpdateTodoCommandValidator()
     {
+        RuleFor(x => x.TaskId).MustBeValidTaskId();
+
+        RuleFor(x => x.TodoId)
+            .GreaterThan(0)
+            .WithMessage("Todo identifier must be greater than zero.");
     }
 }
