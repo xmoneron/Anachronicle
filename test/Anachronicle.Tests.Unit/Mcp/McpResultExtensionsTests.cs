@@ -86,4 +86,40 @@ public class McpResultExtensionsTests
         toolResult.Content[0].Should().BeOfType<TextContentBlock>()
             .Which.Text.Should().Be("Operation completed");
     }
+
+    [Fact]
+    public void ToMarkdownToolResult_WhenFailure_ReturnsErrorWithoutStructuredContent()
+    {
+        // Arrange
+        var error = Error.NotFound("Task.NotFound", "Task TSK-99 not found");
+        Result<SamplePayload> result = error;
+
+        // Act
+        var toolResult = result.ToMarkdownToolResult(p => p.Data);
+
+        // Assert
+        toolResult.IsError.Should().BeTrue();
+        toolResult.StructuredContent.Should().BeNull();
+        toolResult.Content.Should().ContainSingle();
+        toolResult.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Be("Task TSK-99 not found");
+    }
+
+    [Fact]
+    public void ToMarkdownToolResult_WhenSuccess_ReturnsMarkdownTextOnlyWithoutStructuredContent()
+    {
+        // Arrange
+        var payload = new SamplePayload("# TSK-1");
+        Result<SamplePayload> result = payload;
+
+        // Act
+        var toolResult = result.ToMarkdownToolResult(p => p.Data);
+
+        // Assert
+        toolResult.IsError.Should().BeFalse();
+        toolResult.StructuredContent.Should().BeNull();
+        toolResult.Content.Should().ContainSingle();
+        toolResult.Content[0].Should().BeOfType<TextContentBlock>()
+            .Which.Text.Should().Be("# TSK-1");
+    }
 }

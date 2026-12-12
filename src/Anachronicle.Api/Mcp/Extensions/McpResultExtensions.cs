@@ -50,7 +50,20 @@ public static class McpResultExtensions
         this Result<TValue> result,
         Func<TValue, string> markdownFormatter)
     {
-        throw new NotImplementedException();
+        if (result.IsFailure)
+        {
+            return new CallToolResult
+            {
+                IsError = true,
+                Content = [new TextContentBlock { Text = result.Error.Message }]
+            };
+        }
+
+        return new CallToolResult
+        {
+            IsError = false,
+            Content = [new TextContentBlock { Text = markdownFormatter(result.Value) }]
+        };
     }
 
     /// <summary>

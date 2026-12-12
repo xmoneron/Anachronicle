@@ -1,5 +1,6 @@
 using Anachronicle.Api.Application.Tasks.Queries.GetActiveTasks;
 using Anachronicle.Api.Application.Tasks.Queries.GetTaskById;
+using Anachronicle.Api.Controllers.Extensions;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,16 +34,7 @@ public class TasksController : ControllerBase
     public async Task<IActionResult> GetActiveTasks(CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetActiveTasksQuery(), cancellationToken);
-
-        if (result.IsFailure)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status500InternalServerError,
-                title: result.Error.Code,
-                detail: result.Error.Message);
-        }
-
-        return Ok(result.Value);
+        return result.ToActionResult(this);
     }
 
     /// <summary>
@@ -55,8 +47,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(typeof(TaskDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public Task<IActionResult> GetTaskById(string taskId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetTaskById(string taskId, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var result = await _mediator.Send(new GetTaskByIdQuery(taskId), cancellationToken);
+        return result.ToActionResult(this);
     }
 }
