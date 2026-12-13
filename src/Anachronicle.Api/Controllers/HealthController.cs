@@ -12,16 +12,22 @@ namespace Anachronicle.Api.Controllers;
 public class HealthController : ControllerBase
 {
     private readonly AnachronicleDbContext _dbContext;
+    private readonly TimeProvider _timeProvider;
     private readonly ILogger<HealthController> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthController"/> class.
     /// </summary>
     /// <param name="dbContext">The database context used for connectivity verification.</param>
+    /// <param name="timeProvider">The clock provider used for UTC timestamps.</param>
     /// <param name="logger">The logger instance.</param>
-    public HealthController(AnachronicleDbContext dbContext, ILogger<HealthController> logger)
+    public HealthController(
+        AnachronicleDbContext dbContext,
+        TimeProvider timeProvider,
+        ILogger<HealthController> logger)
     {
         _dbContext = dbContext;
+        _timeProvider = timeProvider;
         _logger = logger;
     }
 
@@ -58,7 +64,7 @@ public class HealthController : ControllerBase
             Server: "Anachronicle",
             DatabaseHealthy: databaseHealthy,
             McpTransport: "Streamable HTTP (/mcp)",
-            TimestampUtc: DateTimeOffset.UtcNow
+            TimestampUtc: _timeProvider.GetUtcNow()
         );
 
         return Ok(status);

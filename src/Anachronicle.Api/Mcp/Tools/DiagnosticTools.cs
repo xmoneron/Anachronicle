@@ -9,6 +9,17 @@ namespace Anachronicle.Api.Mcp.Tools;
 [McpServerToolType]
 public class DiagnosticTools
 {
+    private readonly TimeProvider _timeProvider;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiagnosticTools"/> class.
+    /// </summary>
+    /// <param name="timeProvider">The clock provider used for UTC timestamps.</param>
+    public DiagnosticTools(TimeProvider timeProvider)
+    {
+        _timeProvider = timeProvider;
+    }
+
     /// <summary>
     /// Executes a ping request to verify that the MCP server is responsive.
     /// </summary>
@@ -20,7 +31,7 @@ public class DiagnosticTools
             Status: "ok",
             Server: "Anachronicle",
             Version: "0.1.0",
-            TimestampUtc: DateTimeOffset.UtcNow
+            TimestampUtc: _timeProvider.GetUtcNow()
         );
     }
 }

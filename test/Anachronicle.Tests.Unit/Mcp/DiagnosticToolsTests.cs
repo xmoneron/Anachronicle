@@ -1,5 +1,6 @@
 using Anachronicle.Api.Mcp.Tools;
 using FluentAssertions;
+using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
 namespace Anachronicle.Tests.Unit.Mcp;
@@ -13,7 +14,8 @@ public class DiagnosticToolsTests
     public void Ping_WhenCalled_ReturnsSuccessAndServerInfo()
     {
         // Arrange
-        var tools = new DiagnosticTools();
+        var fixedNow = new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        var tools = new DiagnosticTools(new FakeTimeProvider(fixedNow));
 
         // Act
         var result = tools.Ping();
@@ -23,6 +25,6 @@ public class DiagnosticToolsTests
         result.Status.Should().Be("ok");
         result.Server.Should().Be("Anachronicle");
         result.Version.Should().Be("0.1.0");
-        result.TimestampUtc.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromSeconds(5));
+        result.TimestampUtc.Should().Be(fixedNow);
     }
 }

@@ -3,6 +3,7 @@ using Anachronicle.Api.Application.Tasks.Mapping;
 using Anachronicle.Api.Common.Results;
 using Anachronicle.Api.Domain.Entities;
 using Anachronicle.Api.Domain.Parsing;
+using Anachronicle.Api.Infrastructure.Logging;
 using Anachronicle.Api.Infrastructure.Persistence;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
@@ -15,17 +16,27 @@ namespace Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
 public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeCommand, Result<TaskInitializeResult>>
 {
     private readonly AnachronicleDbContext _dbContext;
-    private readonly IMediator _mediator;
+    private readonly IPublisher _publisher;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<TaskInitializeCommandHandler> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskInitializeCommandHandler"/> class.
     /// </summary>
     /// <param name="dbContext">The database context for persistence.</param>
-    /// <param name="mediator">The mediator instance for publishing domain events.</param>
-    public TaskInitializeCommandHandler(AnachronicleDbContext dbContext, IMediator mediator)
+    /// <param name="publisher">The mediator event publisher.</param>
+    /// <param name="timeProvider">The clock provider used for UTC timestamps.</param>
+    /// <param name="logger">The logger instance.</param>
+    public TaskInitializeCommandHandler(
+        AnachronicleDbContext dbContext,
+        IPublisher publisher,
+        TimeProvider timeProvider,
+        ILogger<TaskInitializeCommandHandler> logger)
     {
         _dbContext = dbContext;
-        _mediator = mediator;
+        _publisher = publisher;
+        _timeProvider = timeProvider;
+        _logger = logger;
     }
 
     /// <summary>
@@ -33,29 +44,35 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
     /// </summary>
     /// <param name="command">The command containing task initialization data.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>A successful result containing the initialized task details, or a not found error if the parent task does not exist.</returns>
+    /// <returns>A successful result containing the initialized task details, or a failure if validation or parent lookup fails.</returns>
     public async ValueTask<Result<TaskInitializeResult>> Handle(
         TaskInitializeCommand command,
         CancellationToken cancellationToken)
     {
+        if (!TaskInitializeCommandValidator.TryParseType(command.Type, out var taskType))
+        {
+            return Error.Validation("Task.InvalidType", $"Invalid task type '{command.Type}'.");
+        }
+
         int? parentId = null;
         if (!string.IsNullOrWhiteSpace(command.ParentTaskId))
         {
-            TaskIdParser.TryParse(command.ParentTaskId, out var parsedId);
+            if (!TaskIdParser.TryParse(command.ParentTaskId, out var parsedId))
+            {
+                return Error.Validation("Task.InvalidParentId", $"Invalid parent task identifier format '{command.ParentTaskId}'.");
+            }
+
             var parentExists = await _dbContext.Tasks.AnyAsync(t => t.Id == parsedId, cancellationToken);
             if (!parentExists)
             {
+                _logger.TaskNotFound(command.ParentTaskId);
                 return Error.NotFound("Task.ParentNotFound", $"Parent task '{command.ParentTaskId}' does not exist.");
             }
 
             parentId = parsedId;
         }
 
-        var taskType = string.IsNullOrWhiteSpace(command.Type)
-            ? TaskRecordType.Development
-            : Enum.Parse<TaskRecordType>(command.Type.Trim(), ignoreCase: true);
-
-        var now = DateTimeOffset.UtcNow;
+        var now = _timeProvider.GetUtcNow();
         var task = new TaskRecord
         {
             Title = command.Title.Trim(),
@@ -65,33 +82,23 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
             ContextSummary = string.IsNullOrWhiteSpace(command.Context) ? null : command.Context.Trim(),
             ParentTaskId = parentId,
             CreatedAtUtc = now,
-            UpdatedAtUtc = now
-        };
-
-        if (command.InitialTodos != null && command.InitialTodos.Count > 0)
-        {
-            foreach (var todo in command.InitialTodos)
-            {
-                if (string.IsNullOrWhiteSpace(todo))
-                {
-                    continue;
-                }
-
-                task.Todos.Add(new TodoItem
+            UpdatedAtUtc = now,
+            Todos = command.InitialTodos?
+                .Where(todo => !string.IsNullOrWhiteSpace(todo))
+                .Select(todo => new TodoItem
                 {
                     Description = todo.Trim(),
                     IsCompleted = false,
                     CreatedAtUtc = now
-                });
-            }
-        }
+                })
+                .ToList() ?? []
+        };
 
         _dbContext.Tasks.Add(task);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var responseDto = task.ToResponseDto();
-
-        await _mediator.Publish(new TaskCreatedEvent(responseDto, now), cancellationToken);
+        await _publisher.Publish(new TaskCreatedEvent(task.ToResponseDto(), now), cancellationToken);
+        _logger.TaskInitialized(task.TaskId, task.Type.ToString(), task.Todos.Count);
 
         return new TaskInitializeResult(
             TaskId: task.TaskId,

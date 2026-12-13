@@ -46,6 +46,7 @@ public class TaskInitializeCommandValidatorTests
     [Theory]
     [InlineData("InvalidType")]
     [InlineData("Unknown")]
+    [InlineData("0")]
     [InlineData("123")]
     [InlineData("-1")]
     public void Validate_WhenTypeIsInvalid_HasValidationError(string invalidType)
