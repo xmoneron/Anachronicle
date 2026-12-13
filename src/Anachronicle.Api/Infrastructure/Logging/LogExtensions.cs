@@ -24,92 +24,92 @@ public static partial class LogExtensions
     public static partial void DatabaseReady(this ILogger logger);
 
     /// <summary>
-    /// Logs an informational message when active tasks are retrieved.
+    /// Logs an informational message when active work items are retrieved.
     /// </summary>
-    [LoggerMessage(EventId = 5, Level = LogLevel.Information, Message = "Retrieved {TaskCount} active tasks from database.")]
-    public static partial void ActiveTasksRetrieved(this ILogger logger, int taskCount);
+    [LoggerMessage(EventId = 5, Level = LogLevel.Information, Message = "Retrieved {WorkItemCount} active work items from database.")]
+    public static partial void ActiveWorkItemsRetrieved(this ILogger logger, int workItemCount);
 
     /// <summary>
-    /// Logs an informational message when a TaskCreated event is broadcasted over SignalR.
+    /// Logs an informational message when a WorkItemCreated event is broadcast over SignalR.
     /// </summary>
-    [LoggerMessage(EventId = 6, Level = LogLevel.Information, Message = "Broadcasted TaskCreated event for task {TaskId} to SignalR clients.")]
-    public static partial void TaskCreatedBroadcasted(this ILogger logger, string taskId);
+    [LoggerMessage(EventId = 6, Level = LogLevel.Information, Message = "Broadcasted WorkItemCreated event for work item {WorkItemId} to SignalR clients.")]
+    public static partial void WorkItemCreatedBroadcasted(this ILogger logger, string workItemId);
 
     /// <summary>
-    /// Logs a warning message when broadcasting a TaskCreated event over SignalR fails.
+    /// Logs a warning message when broadcasting a WorkItemCreated event over SignalR fails.
     /// </summary>
-    [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Failed to broadcast TaskCreated event for task {TaskId} to SignalR clients.")]
-    public static partial void TaskCreatedBroadcastFailed(this ILogger logger, string taskId, Exception exception);
+    [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Failed to broadcast WorkItemCreated event for work item {WorkItemId} to SignalR clients.")]
+    public static partial void WorkItemCreatedBroadcastFailed(this ILogger logger, string workItemId, Exception exception);
 
     /// <summary>
-    /// Logs an informational message when active task summaries are retrieved.
+    /// Logs an informational message when active work item summaries are retrieved.
     /// </summary>
-    [LoggerMessage(EventId = 8, Level = LogLevel.Information, Message = "Retrieved {TaskCount} active task summaries from database.")]
-    public static partial void ActiveTaskSummariesRetrieved(this ILogger logger, int taskCount);
+    [LoggerMessage(EventId = 8, Level = LogLevel.Information, Message = "Retrieved {WorkItemCount} active work item summaries from database.")]
+    public static partial void ActiveWorkItemSummariesRetrieved(this ILogger logger, int workItemCount);
 
     /// <summary>
-    /// Logs an informational message when a task detail record is retrieved.
+    /// Logs an informational message when a work item detail record is retrieved.
     /// </summary>
-    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Retrieved full detail for task {TaskId}.")]
-    public static partial void TaskDetailRetrieved(this ILogger logger, string taskId);
+    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Retrieved full detail for work item {WorkItemId}.")]
+    public static partial void WorkItemDetailRetrieved(this ILogger logger, string workItemId);
 
     /// <summary>
-    /// Logs an informational message when a requested task identifier is not found.
+    /// Logs an informational message when a requested work item identifier is not found.
     /// </summary>
-    [LoggerMessage(EventId = 10, Level = LogLevel.Information, Message = "Task {TaskId} was not found.")]
-    public static partial void TaskNotFound(this ILogger logger, string taskId);
+    [LoggerMessage(EventId = 10, Level = LogLevel.Information, Message = "Work item {WorkItemId} was not found.")]
+    public static partial void WorkItemNotFound(this ILogger logger, string workItemId);
 
     /// <summary>
-    /// Logs an informational message when a TaskUpdated event is broadcasted over SignalR.
+    /// Logs an informational message when a WorkItemUpdated event is broadcast over SignalR.
     /// </summary>
-    [LoggerMessage(EventId = 11, Level = LogLevel.Information, Message = "Broadcasted TaskUpdated event for task {TaskId} to SignalR clients.")]
-    public static partial void TaskUpdatedBroadcasted(this ILogger logger, string taskId);
+    [LoggerMessage(EventId = 11, Level = LogLevel.Information, Message = "Broadcasted WorkItemUpdated event for work item {WorkItemId} to SignalR clients.")]
+    public static partial void WorkItemUpdatedBroadcasted(this ILogger logger, string workItemId);
 
     /// <summary>
-    /// Logs a warning message when broadcasting a TaskUpdated event over SignalR fails.
+    /// Logs a warning message when broadcasting a WorkItemUpdated event over SignalR fails.
     /// </summary>
-    [LoggerMessage(EventId = 12, Level = LogLevel.Warning, Message = "Failed to broadcast TaskUpdated event for task {TaskId} to SignalR clients.")]
-    public static partial void TaskUpdatedBroadcastFailed(this ILogger logger, string taskId, Exception exception);
+    [LoggerMessage(EventId = 12, Level = LogLevel.Warning, Message = "Failed to broadcast WorkItemUpdated event for work item {WorkItemId} to SignalR clients.")]
+    public static partial void WorkItemUpdatedBroadcastFailed(this ILogger logger, string workItemId, Exception exception);
 
     /// <summary>
     /// Logs an informational message when a todo item completion state is updated.
     /// </summary>
-    [LoggerMessage(EventId = 13, Level = LogLevel.Information, Message = "Updated todo {TodoId} on task {TaskId} to IsCompleted={IsCompleted}.")]
-    public static partial void TodoUpdated(this ILogger logger, int todoId, string taskId, bool isCompleted);
+    [LoggerMessage(EventId = 13, Level = LogLevel.Information, Message = "Updated todo {TodoId} on work item {WorkItemId} to IsCompleted={IsCompleted}.")]
+    public static partial void TodoUpdated(this ILogger logger, int todoId, string workItemId, bool isCompleted);
 
     /// <summary>
-    /// Logs an informational message when a new todo item is added to a task.
+    /// Logs an informational message when a new todo item is added to a work item.
     /// </summary>
-    [LoggerMessage(EventId = 14, Level = LogLevel.Information, Message = "Added todo {TodoId} to task {TaskId}.")]
-    public static partial void TodoAdded(this ILogger logger, int todoId, string taskId);
+    [LoggerMessage(EventId = 14, Level = LogLevel.Information, Message = "Added todo {TodoId} to work item {WorkItemId}.")]
+    public static partial void TodoAdded(this ILogger logger, int todoId, string workItemId);
 
     /// <summary>
-    /// Logs an informational message when a task lifecycle status transitions.
+    /// Logs an informational message when a work item lifecycle status transitions.
     /// </summary>
-    [LoggerMessage(EventId = 15, Level = LogLevel.Information, Message = "Transitioned task {TaskId} status from {PreviousStatus} to {NewStatus}.")]
-    public static partial void TaskStatusUpdated(this ILogger logger, string taskId, string previousStatus, string newStatus);
+    [LoggerMessage(EventId = 15, Level = LogLevel.Information, Message = "Transitioned work item {WorkItemId} status from {PreviousStatus} to {NewStatus}.")]
+    public static partial void WorkItemStatusUpdated(this ILogger logger, string workItemId, string previousStatus, string newStatus);
 
     /// <summary>
-    /// Logs an informational message when a task living context summary is updated.
+    /// Logs an informational message when a work item living context summary is updated.
     /// </summary>
-    [LoggerMessage(EventId = 16, Level = LogLevel.Information, Message = "Updated context summary for task {TaskId} ({ContextLength} chars).")]
-    public static partial void TaskContextUpdated(this ILogger logger, string taskId, int contextLength);
+    [LoggerMessage(EventId = 16, Level = LogLevel.Information, Message = "Updated context summary for work item {WorkItemId} ({ContextLength} chars).")]
+    public static partial void WorkItemContextUpdated(this ILogger logger, string workItemId, int contextLength);
 
     /// <summary>
-    /// Logs an informational message when a chronological progress note is appended to a task.
+    /// Logs an informational message when a chronological progress note is appended to a work item.
     /// </summary>
-    [LoggerMessage(EventId = 17, Level = LogLevel.Information, Message = "Added note {NoteId} to task {TaskId} by {Author}.")]
-    public static partial void TaskNoteAdded(this ILogger logger, int noteId, string taskId, string author);
+    [LoggerMessage(EventId = 17, Level = LogLevel.Information, Message = "Added note {NoteId} to work item {WorkItemId} by {Author}.")]
+    public static partial void WorkItemNoteAdded(this ILogger logger, int noteId, string workItemId, string author);
 
     /// <summary>
-    /// Logs an informational message when chronological task notes are retrieved.
+    /// Logs an informational message when chronological work item notes are retrieved.
     /// </summary>
-    [LoggerMessage(EventId = 18, Level = LogLevel.Information, Message = "Retrieved {ReturnedCount} of {TotalCount} notes for task {TaskId}.")]
-    public static partial void TaskNotesRetrieved(this ILogger logger, string taskId, int returnedCount, int totalCount);
+    [LoggerMessage(EventId = 18, Level = LogLevel.Information, Message = "Retrieved {ReturnedCount} of {TotalCount} notes for work item {WorkItemId}.")]
+    public static partial void WorkItemNotesRetrieved(this ILogger logger, string workItemId, int returnedCount, int totalCount);
 
     /// <summary>
-    /// Logs an informational message when a new task is initialized.
+    /// Logs an informational message when a new work item is initialized.
     /// </summary>
-    [LoggerMessage(EventId = 19, Level = LogLevel.Information, Message = "Initialized task {TaskId} ({TaskType}) with {TodoCount} todos.")]
-    public static partial void TaskInitialized(this ILogger logger, string taskId, string taskType, int todoCount);
+    [LoggerMessage(EventId = 19, Level = LogLevel.Information, Message = "Initialized work item {WorkItemId} ({WorkItemType}) with {TodoCount} todos.")]
+    public static partial void WorkItemInitialized(this ILogger logger, string workItemId, string workItemType, int todoCount);
 }

@@ -1,4 +1,4 @@
-using Anachronicle.Api.Application.Tasks.Commands.TaskInitialize;
+using Anachronicle.Api.Application.WorkItems.Commands.WorkItemInitialize;
 using Anachronicle.Api.Common.Behaviors;
 using Anachronicle.Api.Hubs;
 using Anachronicle.Api.Infrastructure.Persistence;
@@ -40,10 +40,10 @@ builder.Services.AddMediator(options =>
     options.ServiceLifetime = ServiceLifetime.Scoped;
 });
 builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-builder.Services.AddValidatorsFromAssemblyContaining<TaskInitializeCommandValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<WorkItemInitializeCommandValidator>();
 
 // MCP Server registration
-builder.Services.AddSingleton<ITaskMarkdownFormatter, TaskMarkdownFormatter>();
+builder.Services.AddSingleton<IWorkItemMarkdownFormatter, WorkItemMarkdownFormatter>();
 builder.Services
     .AddMcpServer(options =>
     {
@@ -53,11 +53,11 @@ builder.Services
             Version = "0.1.0"
         };
         options.ServerInstructions =
-            "Anachronicle tracks persistent task context across AI agents. " +
-            "Use task_list_active to find work, then task_get for full context and todo [#id] values. " +
-            "Log detailed decisions or investigation traces via task_add_note and cite them in ContextSummary as [note #id]. " +
-            "Keep ContextSummary concise and pass lastKnownUpdatedAtUtc (from task_get) to task_update_context to avoid overwriting concurrent updates. " +
-            "Only call task_list_notes (paginated with limit/offset) when you need detailed history beyond ContextSummary.";
+            "Anachronicle tracks persistent work item context across AI agents. " +
+            "Use work_item_list_active to find work, then work_item_get for full context and todo [#id] values. " +
+            "Log detailed decisions or investigation traces via work_item_add_note and cite them in ContextSummary as [note #id]. " +
+            "Keep ContextSummary concise and pass lastKnownUpdatedAtUtc (from work_item_get) to work_item_update_context to avoid overwriting concurrent updates. " +
+            "Only call work_item_list_notes (paginated with limit/offset) when you need detailed history beyond ContextSummary.";
     })
     .WithHttpTransport()
     .WithToolsFromAssembly();
@@ -70,7 +70,7 @@ app.UseCors();
 app.MapHealthChecks("/health");
 
 // SignalR Hub Endpoint
-app.MapHub<TasksHub>("/hubs/tasks");
+app.MapHub<WorkItemsHub>("/hubs/work-items");
 
 // MCP Endpoint
 app.MapMcp("/mcp");

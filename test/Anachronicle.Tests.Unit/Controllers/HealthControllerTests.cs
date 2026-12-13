@@ -1,5 +1,6 @@
 using Anachronicle.Api.Controllers;
 using Anachronicle.Api.Infrastructure.Persistence;
+using Anachronicle.Contracts.Health;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +34,7 @@ public class HealthControllerTests
 
         // Assert
         var okResult = actionResult.Should().BeOfType<OkObjectResult>().Subject;
-        var payload = okResult.Value.Should().BeOfType<HealthStatusResponse>().Subject;
+        var payload = okResult.Value.Should().BeOfType<HealthStatusDto>().Subject;
         payload.Status.Should().Be("Healthy");
         payload.DatabaseHealthy.Should().BeTrue();
         payload.TimestampUtc.Should().Be(fixedNow);

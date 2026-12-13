@@ -22,7 +22,7 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskNote", b =>
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TodoItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,29 +30,30 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Author")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("TaskRecordId")
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("WorkItemId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TaskRecordId", "CreatedAtUtc", "Id");
+                    b.HasIndex("WorkItemId");
 
-                    b.ToTable("TaskNotes");
+                    b.ToTable("TodoItems");
                 });
 
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.WorkItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -73,7 +74,7 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("ParentTaskId")
+                    b.Property<int?>("ParentWorkItemId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Status")
@@ -98,14 +99,14 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedAtUtc");
 
-                    b.HasIndex("ParentTaskId");
+                    b.HasIndex("ParentWorkItemId");
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Tasks");
+                    b.ToTable("WorkItems");
                 });
 
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TodoItem", b =>
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.WorkItemNote", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -113,27 +114,26 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTimeOffset?>("CompletedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsCompleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("TaskRecordId")
+                    b.Property<int>("WorkItemId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TaskRecordId");
+                    b.HasIndex("WorkItemId", "CreatedAtUtc", "Id");
 
-                    b.ToTable("TodoItems");
+                    b.ToTable("WorkItemNotes");
                 });
 
             modelBuilder.Entity("Anachronicle.Api.Infrastructure.Persistence.ServerDiagnosticRecord", b =>
@@ -157,43 +157,43 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("DiagnosticRecords");
                 });
 
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskNote", b =>
-                {
-                    b.HasOne("Anachronicle.Api.Domain.Entities.TaskRecord", "TaskRecord")
-                        .WithMany("Notes")
-                        .HasForeignKey("TaskRecordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("TaskRecord");
-                });
-
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
-                {
-                    b.HasOne("Anachronicle.Api.Domain.Entities.TaskRecord", "ParentTask")
-                        .WithMany("SubTasks")
-                        .HasForeignKey("ParentTaskId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ParentTask");
-                });
-
             modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TodoItem", b =>
                 {
-                    b.HasOne("Anachronicle.Api.Domain.Entities.TaskRecord", "TaskRecord")
+                    b.HasOne("Anachronicle.Api.Domain.Entities.WorkItem", "WorkItem")
                         .WithMany("Todos")
-                        .HasForeignKey("TaskRecordId")
+                        .HasForeignKey("WorkItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("TaskRecord");
+                    b.Navigation("WorkItem");
                 });
 
-            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.TaskRecord", b =>
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.WorkItem", b =>
+                {
+                    b.HasOne("Anachronicle.Api.Domain.Entities.WorkItem", "ParentWorkItem")
+                        .WithMany("SubWorkItems")
+                        .HasForeignKey("ParentWorkItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ParentWorkItem");
+                });
+
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.WorkItemNote", b =>
+                {
+                    b.HasOne("Anachronicle.Api.Domain.Entities.WorkItem", "WorkItem")
+                        .WithMany("Notes")
+                        .HasForeignKey("WorkItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkItem");
+                });
+
+            modelBuilder.Entity("Anachronicle.Api.Domain.Entities.WorkItem", b =>
                 {
                     b.Navigation("Notes");
 
-                    b.Navigation("SubTasks");
+                    b.Navigation("SubWorkItems");
 
                     b.Navigation("Todos");
                 });

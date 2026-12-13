@@ -23,19 +23,19 @@ public class AnachronicleDbContext : DbContext
     public DbSet<ServerDiagnosticRecord> DiagnosticRecords => Set<ServerDiagnosticRecord>();
 
     /// <summary>
-    /// Gets the database set for persistent tasks.
+    /// Gets the database set for persistent work items.
     /// </summary>
-    public DbSet<TaskRecord> Tasks => Set<TaskRecord>();
+    public DbSet<WorkItem> WorkItems => Set<WorkItem>();
 
     /// <summary>
-    /// Gets the database set for checklist items associated with tasks.
+    /// Gets the database set for checklist items associated with work items.
     /// </summary>
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
     /// <summary>
-    /// Gets the database set for chronological activity notes associated with tasks.
+    /// Gets the database set for chronological activity notes associated with work items.
     /// </summary>
-    public DbSet<TaskNote> TaskNotes => Set<TaskNote>();
+    public DbSet<WorkItemNote> WorkItemNotes => Set<WorkItemNote>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -49,10 +49,10 @@ public class AnachronicleDbContext : DbContext
             entity.Property(e => e.Status).IsRequired().HasMaxLength(64);
         });
 
-        modelBuilder.Entity<TaskRecord>(entity =>
+        modelBuilder.Entity<WorkItem>(entity =>
         {
             entity.HasKey(e => e.Id);
-            entity.Ignore(e => e.TaskId);
+            entity.Ignore(e => e.WorkItemId);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Objective).IsRequired();
             entity.Property(e => e.Type).HasConversion<string>().HasMaxLength(32).IsRequired();
@@ -65,19 +65,19 @@ public class AnachronicleDbContext : DbContext
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.CreatedAtUtc);
 
-            entity.HasOne(e => e.ParentTask)
-                .WithMany(e => e.SubTasks)
-                .HasForeignKey(e => e.ParentTaskId)
+            entity.HasOne(e => e.ParentWorkItem)
+                .WithMany(e => e.SubWorkItems)
+                .HasForeignKey(e => e.ParentWorkItemId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasMany(e => e.Todos)
-                .WithOne(e => e.TaskRecord)
-                .HasForeignKey(e => e.TaskRecordId)
+                .WithOne(e => e.WorkItem)
+                .HasForeignKey(e => e.WorkItemId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(e => e.Notes)
-                .WithOne(e => e.TaskRecord)
-                .HasForeignKey(e => e.TaskRecordId)
+                .WithOne(e => e.WorkItem)
+                .HasForeignKey(e => e.WorkItemId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -89,17 +89,17 @@ public class AnachronicleDbContext : DbContext
             entity.Property(e => e.CreatedAtUtc).IsRequired();
             entity.Property(e => e.CompletedAtUtc);
 
-            entity.HasIndex(e => e.TaskRecordId);
+            entity.HasIndex(e => e.WorkItemId);
         });
 
-        modelBuilder.Entity<TaskNote>(entity =>
+        modelBuilder.Entity<WorkItemNote>(entity =>
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Content).IsRequired();
             entity.Property(e => e.Author).IsRequired().HasMaxLength(100);
             entity.Property(e => e.CreatedAtUtc).IsRequired();
 
-            entity.HasIndex(e => new { e.TaskRecordId, e.CreatedAtUtc, e.Id });
+            entity.HasIndex(e => new { e.WorkItemId, e.CreatedAtUtc, e.Id });
         });
     }
 }

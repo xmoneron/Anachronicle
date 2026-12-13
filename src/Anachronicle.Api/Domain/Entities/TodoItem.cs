@@ -1,7 +1,7 @@
 namespace Anachronicle.Api.Domain.Entities;
 
 /// <summary>
-/// Represents an actionable checklist item associated with a specific task.
+/// Represents an actionable checklist item associated with a specific work item.
 /// </summary>
 public class TodoItem
 {
@@ -11,14 +11,14 @@ public class TodoItem
     public int Id { get; set; }
 
     /// <summary>
-    /// Gets or sets the foreign key identifier of the parent task.
+    /// Gets or sets the foreign key identifier of the parent work item.
     /// </summary>
-    public int TaskRecordId { get; set; }
+    public int WorkItemId { get; set; }
 
     /// <summary>
-    /// Gets or sets the parent task record navigation property.
+    /// Gets or sets the parent work item navigation property.
     /// </summary>
-    public TaskRecord? TaskRecord { get; set; }
+    public WorkItem? WorkItem { get; set; }
 
     /// <summary>
     /// Gets or sets the description of the action item.

@@ -91,7 +91,7 @@ public class McpResultExtensionsTests
     public void ToMarkdownToolResult_WhenFailure_ReturnsErrorWithoutStructuredContent()
     {
         // Arrange
-        var error = Error.NotFound("Task.NotFound", "Task TSK-99 not found");
+        var error = Error.NotFound("WorkItem.NotFound", "Task WRK-99 not found");
         Result<SamplePayload> result = error;
 
         // Act
@@ -102,14 +102,14 @@ public class McpResultExtensionsTests
         toolResult.StructuredContent.Should().BeNull();
         toolResult.Content.Should().ContainSingle();
         toolResult.Content[0].Should().BeOfType<TextContentBlock>()
-            .Which.Text.Should().Be("Task TSK-99 not found");
+            .Which.Text.Should().Be("Task WRK-99 not found");
     }
 
     [Fact]
     public void ToMarkdownToolResult_WhenSuccess_ReturnsMarkdownTextOnlyWithoutStructuredContent()
     {
         // Arrange
-        var payload = new SamplePayload("# TSK-1");
+        var payload = new SamplePayload("# WRK-1");
         Result<SamplePayload> result = payload;
 
         // Act
@@ -120,6 +120,6 @@ public class McpResultExtensionsTests
         toolResult.StructuredContent.Should().BeNull();
         toolResult.Content.Should().ContainSingle();
         toolResult.Content[0].Should().BeOfType<TextContentBlock>()
-            .Which.Text.Should().Be("# TSK-1");
+            .Which.Text.Should().Be("# WRK-1");
     }
 }

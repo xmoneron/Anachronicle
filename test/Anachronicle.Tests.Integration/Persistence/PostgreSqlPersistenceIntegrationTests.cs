@@ -45,17 +45,17 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
     }
 
     [Fact]
-    public async Task SaveTaskRecord_WithTodos_PersistsAndLoadsCorrectly()
+    public async Task SaveWorkItem_WithTodos_PersistsAndLoadsCorrectly()
     {
         // Arrange
         await using (var context = CreateContext())
         {
-            var task = new TaskRecord
+            var task = new WorkItem
             {
                 Title = "Implement PostgreSQL persistence",
                 Objective = "Ensure entities are saved to PostgreSQL",
-                Type = TaskRecordType.Development,
-                Status = TaskRecordStatus.InProgress,
+                Type = WorkItemType.Development,
+                Status = WorkItemStatus.InProgress,
                 ContextSummary = "Relevant files: AnachronicleDbContext.cs",
                 Todos =
                 [
@@ -64,22 +64,22 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
                 ]
             };
 
-            context.Tasks.Add(task);
+            context.WorkItems.Add(task);
             await context.SaveChangesAsync();
         }
 
         // Act & Assert
         await using (var context = CreateContext())
         {
-            var savedTask = await context.Tasks
+            var savedTask = await context.WorkItems
                 .Include(t => t.Todos)
                 .FirstOrDefaultAsync(t => t.Title == "Implement PostgreSQL persistence");
 
             savedTask.Should().NotBeNull();
             savedTask!.Id.Should().BeGreaterThan(0);
-            savedTask.TaskId.Should().Be($"TSK-{savedTask.Id}");
-            savedTask.Type.Should().Be(TaskRecordType.Development);
-            savedTask.Status.Should().Be(TaskRecordStatus.InProgress);
+            savedTask.WorkItemId.Should().Be($"WRK-{savedTask.Id}");
+            savedTask.Type.Should().Be(WorkItemType.Development);
+            savedTask.Status.Should().Be(WorkItemStatus.InProgress);
             savedTask.Todos.Should().HaveCount(2);
             savedTask.Todos.Should().ContainSingle(td => td.Description == "Create entities" && td.IsCompleted);
             savedTask.Todos.Should().ContainSingle(td => td.Description == "Add tests" && !td.IsCompleted);
@@ -87,13 +87,13 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
     }
 
     [Fact]
-    public async Task DeleteTaskRecord_CascadesDeleteToTodos()
+    public async Task DeleteWorkItem_CascadesDeleteToTodos()
     {
         // Arrange
         int taskId;
         await using (var context = CreateContext())
         {
-            var task = new TaskRecord
+            var task = new WorkItem
             {
                 Title = "Task to delete",
                 Objective = "Verify cascade delete in PostgreSQL",
@@ -104,7 +104,7 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
                 ]
             };
 
-            context.Tasks.Add(task);
+            context.WorkItems.Add(task);
             await context.SaveChangesAsync();
             taskId = task.Id;
         }
@@ -112,16 +112,16 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
         // Act
         await using (var context = CreateContext())
         {
-            var task = await context.Tasks.FindAsync(taskId);
+            var task = await context.WorkItems.FindAsync(taskId);
             task.Should().NotBeNull();
-            context.Tasks.Remove(task!);
+            context.WorkItems.Remove(task!);
             await context.SaveChangesAsync();
         }
 
         // Assert
         await using (var context = CreateContext())
         {
-            var remainingTodos = await context.TodoItems.Where(td => td.TaskRecordId == taskId).ToListAsync();
+            var remainingTodos = await context.TodoItems.Where(td => td.WorkItemId == taskId).ToListAsync();
             remainingTodos.Should().BeEmpty();
         }
     }
@@ -135,22 +135,22 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
 
         await using (var context = CreateContext())
         {
-            var parent = new TaskRecord
+            var parent = new WorkItem
             {
                 Title = "Parent Task",
                 Objective = "Super-task in PostgreSQL"
             };
-            context.Tasks.Add(parent);
+            context.WorkItems.Add(parent);
             await context.SaveChangesAsync();
             parentId = parent.Id;
 
-            var child = new TaskRecord
+            var child = new WorkItem
             {
                 Title = "Child Task",
                 Objective = "Sub-task in PostgreSQL",
-                ParentTaskId = parentId
+                ParentWorkItemId = parentId
             };
-            context.Tasks.Add(child);
+            context.WorkItems.Add(child);
             await context.SaveChangesAsync();
             childId = child.Id;
         }
@@ -158,20 +158,20 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
         // Act & Assert
         await using (var context = CreateContext())
         {
-            var parentWithSubtasks = await context.Tasks
-                .Include(t => t.SubTasks)
+            var parentWithSubtasks = await context.WorkItems
+                .Include(t => t.SubWorkItems)
                 .FirstOrDefaultAsync(t => t.Id == parentId);
 
             parentWithSubtasks.Should().NotBeNull();
-            parentWithSubtasks!.SubTasks.Should().ContainSingle(c => c.Id == childId);
+            parentWithSubtasks!.SubWorkItems.Should().ContainSingle(c => c.Id == childId);
 
-            var childWithParent = await context.Tasks
-                .Include(t => t.ParentTask)
+            var childWithParent = await context.WorkItems
+                .Include(t => t.ParentWorkItem)
                 .FirstOrDefaultAsync(t => t.Id == childId);
 
             childWithParent.Should().NotBeNull();
-            childWithParent!.ParentTask.Should().NotBeNull();
-            childWithParent.ParentTask!.Id.Should().Be(parentId);
+            childWithParent!.ParentWorkItem.Should().NotBeNull();
+            childWithParent.ParentWorkItem!.Id.Should().Be(parentId);
         }
     }
 }
