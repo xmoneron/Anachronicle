@@ -20,9 +20,12 @@ Produce or update `.ai/us-xx/plan.md` (or `.ai/ts-xx/plan.md`) so every step yie
 3. **Rolling Wave Detail**:
    - **Next active step only**: Detailed (5–8 lines max: Goal, Files to create/modify, Exit criteria).
    - **Remaining steps**: 1-line intent only. Expand each step only after the previous commit is validated.
-4. **Final Step is Always Docs & Closure**:
+4. **Penultimate Step is Live E2E Verification (MCP + API)** *(for any story touching API, MCP, Persistence, or Dashboard)*:
+   - Include a dedicated E2E smoke/non-regression test plan before `Docs & Closure` where the agent acts as **both an MCP client (`/mcp`) and a REST API client (`/api/*`, `/health`)** against the running server + PostgreSQL.
+   - Cover both the story's specific changes and core non-regression flows (`task_initialize` → `task_list_active` → `task_get` → `task_add_todo` / `task_update_todo` → `task_update_context` → `task_add_note` / `task_list_notes` → `task_update_status` + cross-checking REST responses `GET /api/tasks`, `GET /api/tasks/{id}`, `GET /api/tasks/{id}/notes`).
+5. **Final Step is Always Docs & Closure**:
    - Every plan MUST end with a final step covering documentation maintenance (`README.md`, `docs/designs/FRONTEND_CADRAGE_SPEC.md` when UI changes, `skills/anachronicle-mcp/SKILL.md` when MCP tools/behavior change, and any other impacted `docs/`) plus story closure (`Completed` in `docs/user-stories/README.md` and the story file, respecting the US Review Gate for `US-xx-*.md`).
-5. **Golden Path Alignment**: Structure slices and tests to mirror `Application/Tasks/Commands/TaskInitialize/` and follow `testing-strategy`.
+6. **Golden Path Alignment**: Structure slices and tests to mirror `Application/Tasks/Commands/TaskInitialize/` and follow `testing-strategy`.
 
 ## Output Format (`.ai/<id>/plan.md`)
 
@@ -35,5 +38,6 @@ Produce or update `.ai/us-xx/plan.md` (or `.ai/ts-xx/plan.md`) so every step yie
 - [ ] **Step 2**: <1-line intent — e.g., EF Core config & PostgreSQL migration>
 - [ ] **Step 3**: <1-line intent — e.g., Handler logic, Validator & Unit tests>
 - [ ] **Step 4**: <1-line intent — e.g., MCP Tool wiring & Integration tests>
-- [ ] **Step 5 (Docs & Closure)**: Update `README.md` and impacted docs (`FRONTEND_CADRAGE_SPEC.md`, `anachronicle-mcp/SKILL.md`, etc.) and mark story `Completed`.
+- [ ] **Step 5 (Live E2E — MCP + API)**: Run end-to-end smoke & non-regression test plan acting as both MCP client (`/mcp`) and REST API client (`/api/*`).
+- [ ] **Step 6 (Docs & Closure)**: Update `README.md` and impacted docs (`FRONTEND_CADRAGE_SPEC.md`, `anachronicle-mcp/SKILL.md`, etc.) and mark story `Completed`.
 ```
