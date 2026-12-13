@@ -48,7 +48,6 @@ public class TaskServiceTests
                 "todos": [
                     {
                         "id": 1,
-                        "orderIndex": 0,
                         "description": "Reproduce",
                         "isCompleted": true,
                         "createdAtUtc": "2026-09-22T20:00:00Z",
@@ -56,7 +55,6 @@ public class TaskServiceTests
                     },
                     {
                         "id": 2,
-                        "orderIndex": 1,
                         "description": "Fix bug",
                         "isCompleted": false,
                         "createdAtUtc": "2026-09-22T20:00:00Z",
@@ -142,9 +140,9 @@ public class TaskServiceTests
 
         var taskTwoTodos = new TaskViewModel("TSK-2", "T", "O", "Dev", "Open", null, null, now, now,
         [
-            new TodoItemViewModel(1, 0, "A", true, now, now),
-            new TodoItemViewModel(2, 1, "B", true, now, now),
-            new TodoItemViewModel(3, 2, "C", false, now, null)
+            new TodoItemViewModel(1, "A", true, now, now),
+            new TodoItemViewModel(2, "B", true, now, now),
+            new TodoItemViewModel(3, "C", false, now, null)
         ]);
 
         // Assert

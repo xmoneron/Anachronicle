@@ -9,7 +9,7 @@
 else
 {
     <ul class="space-y-1.5">
-        @foreach (var todo in Todos.OrderBy(t => t.OrderIndex))
+        @foreach (var todo in Todos.OrderBy(t => t.Id))
         {
             <li class="flex items-start gap-2.5 text-xs group">
                 <span class="mt-0.5 flex-shrink-0 flex items-center justify-center w-4 h-4 rounded border @GetCheckboxClasses(todo.IsCompleted)">

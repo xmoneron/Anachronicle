@@ -78,8 +78,8 @@ public class TaskMarkdownFormatterTests
             CompletedAtUtc: completed,
             Todos:
             [
-                new TodoItemResponseDto(1, 0, "Add query", true, created, updated),
-                new TodoItemResponseDto(2, 1, "Add tests", false, created, null)
+                new TodoItemResponseDto(1, "Add query", true, created, updated),
+                new TodoItemResponseDto(2, "Add tests", false, created, null)
             ],
             SubTasks:
             [
@@ -268,13 +268,13 @@ public class TaskMarkdownFormatterTests
     {
         // Arrange
         var now = new DateTimeOffset(2026, 12, 12, 12, 5, 0, TimeSpan.Zero);
-        var result = new AddTodoResult("TSK-1", 5, 2, "Send summary", now);
+        var result = new AddTodoResult("TSK-1", 5, "Send summary", now);
 
         // Act
         var markdown = _formatter.FormatTodoAdded(result);
 
         // Assert
-        markdown.Should().Be("Added todo [#5] to **TSK-1** (order: 2): Send summary (updated: 2026-12-12T12:05:00.0000000Z).");
+        markdown.Should().Be("Added todo [#5] to **TSK-1**: Send summary (updated: 2026-12-12T12:05:00.0000000Z).");
     }
 
     [Fact]

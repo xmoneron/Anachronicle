@@ -47,14 +47,12 @@ public record TaskViewModel(
 /// View model representing an actionable checklist item associated with a task.
 /// </summary>
 /// <param name="Id">The unique identifier of the checklist item.</param>
-/// <param name="OrderIndex">The zero-based sequential display order index.</param>
 /// <param name="Description">The description of the checklist action.</param>
 /// <param name="IsCompleted">Indicates whether the action has been completed.</param>
 /// <param name="CreatedAtUtc">Timestamp (UTC) when the checklist item was created.</param>
 /// <param name="CompletedAtUtc">Timestamp (UTC) when the checklist item was completed, if applicable.</param>
 public record TodoItemViewModel(
     int Id,
-    int OrderIndex,
     string Description,
     bool IsCompleted,
     DateTimeOffset CreatedAtUtc,

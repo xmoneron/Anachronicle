@@ -175,7 +175,7 @@ public class TaskToolsTests
         _mediator.Send(Arg.Is<UpdateTodoCommand>(c => c.TaskId == "TSK-1" && c.TodoId == 4 && c.IsCompleted), Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<UpdateTodoResult>.Success(new UpdateTodoResult("TSK-1", 4, "Step", true, now, now))));
         _mediator.Send(Arg.Is<AddTodoCommand>(c => c.TaskId == "TSK-1" && c.Description == "Next"), Arg.Any<CancellationToken>())
-            .Returns(ValueTask.FromResult(Result<AddTodoResult>.Success(new AddTodoResult("TSK-1", 5, 1, "Next", now))));
+            .Returns(ValueTask.FromResult(Result<AddTodoResult>.Success(new AddTodoResult("TSK-1", 5, "Next", now))));
         _mediator.Send(Arg.Is<UpdateTaskStatusCommand>(c => c.TaskId == "TSK-1" && c.Status == "InProgress"), Arg.Any<CancellationToken>())
             .Returns(ValueTask.FromResult(Result<UpdateTaskStatusResult>.Success(new UpdateTaskStatusResult("TSK-1", "Open", "InProgress", null, now))));
         _mediator.Send(Arg.Is<UpdateTaskContextCommand>(c => c.TaskId == "TSK-1" && c.ContextSummary == "Summary" && c.LastKnownUpdatedAtUtc == lastKnown), Arg.Any<CancellationToken>())

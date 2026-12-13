@@ -45,7 +45,7 @@ public class UpdateTodoCommandHandlerTests
             Title = "Task",
             Objective = "DoD",
             UpdatedAtUtc = initialUpdated,
-            Todos = [new TodoItem { Description = "Write tests", OrderIndex = 0, IsCompleted = false }]
+            Todos = [new TodoItem { Description = "Write tests", IsCompleted = false }]
         };
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();
@@ -82,7 +82,7 @@ public class UpdateTodoCommandHandlerTests
         {
             Title = "Task",
             Objective = "DoD",
-            Todos = [new TodoItem { Description = "Done step", OrderIndex = 0, IsCompleted = true, CompletedAtUtc = originalCompleted }]
+            Todos = [new TodoItem { Description = "Done step", IsCompleted = true, CompletedAtUtc = originalCompleted }]
         };
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();
@@ -114,7 +114,7 @@ public class UpdateTodoCommandHandlerTests
         {
             Title = "Task",
             Objective = "DoD",
-            Todos = [new TodoItem { Description = "Done step", OrderIndex = 0, IsCompleted = true, CompletedAtUtc = fixedNow.AddHours(-1) }]
+            Todos = [new TodoItem { Description = "Done step", IsCompleted = true, CompletedAtUtc = fixedNow.AddHours(-1) }]
         };
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();
@@ -147,7 +147,7 @@ public class UpdateTodoCommandHandlerTests
         {
             Title = "Task 2",
             Objective = "DoD",
-            Todos = [new TodoItem { Description = "Task 2 todo", OrderIndex = 0 }]
+            Todos = [new TodoItem { Description = "Task 2 todo" }]
         };
         dbContext.Tasks.AddRange(task1, task2);
         await dbContext.SaveChangesAsync();

@@ -56,7 +56,7 @@ public class TaskListActiveIntegrationTests : IClassFixture<CustomWebApplication
             Status = TaskRecordStatus.Paused,
             Type = TaskRecordType.Development,
             ContextSummary = secretContext,
-            Todos = [new TodoItem { Description = "Step 1", OrderIndex = 0, IsCompleted = true }]
+            Todos = [new TodoItem { Description = "Step 1", IsCompleted = true }]
         };
         var completedTask = new TaskRecord
         {

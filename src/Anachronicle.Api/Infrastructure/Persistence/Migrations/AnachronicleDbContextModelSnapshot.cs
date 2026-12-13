@@ -126,9 +126,6 @@ namespace Anachronicle.Api.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("OrderIndex")
-                        .HasColumnType("integer");
-
                     b.Property<int>("TaskRecordId")
                         .HasColumnType("integer");
 

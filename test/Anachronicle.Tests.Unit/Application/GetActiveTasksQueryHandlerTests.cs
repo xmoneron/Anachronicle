@@ -146,7 +146,7 @@ public class GetActiveTasksQueryHandlerTests
     }
 
     [Fact]
-    public async Task Handle_OrdersTodosByOrderIndexAscending()
+    public async Task Handle_OrdersTodosByIdAscending()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
@@ -161,9 +161,9 @@ public class GetActiveTasksQueryHandlerTests
             UpdatedAtUtc = now
         };
 
-        task.Todos.Add(new TodoItem { Description = "Second Step", OrderIndex = 1, CreatedAtUtc = now });
-        task.Todos.Add(new TodoItem { Description = "First Step", OrderIndex = 0, CreatedAtUtc = now });
-        task.Todos.Add(new TodoItem { Description = "Third Step", OrderIndex = 2, CreatedAtUtc = now });
+        task.Todos.Add(new TodoItem { Id = 20, Description = "Second Step", CreatedAtUtc = now });
+        task.Todos.Add(new TodoItem { Id = 10, Description = "First Step", CreatedAtUtc = now });
+        task.Todos.Add(new TodoItem { Id = 30, Description = "Third Step", CreatedAtUtc = now });
 
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();

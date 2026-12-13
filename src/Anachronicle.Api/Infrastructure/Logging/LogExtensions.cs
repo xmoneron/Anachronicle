@@ -80,8 +80,8 @@ public static partial class LogExtensions
     /// <summary>
     /// Logs an informational message when a new todo item is added to a task.
     /// </summary>
-    [LoggerMessage(EventId = 14, Level = LogLevel.Information, Message = "Added todo {TodoId} to task {TaskId} at order index {OrderIndex}.")]
-    public static partial void TodoAdded(this ILogger logger, int todoId, string taskId, int orderIndex);
+    [LoggerMessage(EventId = 14, Level = LogLevel.Information, Message = "Added todo {TodoId} to task {TaskId}.")]
+    public static partial void TodoAdded(this ILogger logger, int todoId, string taskId);
 
     /// <summary>
     /// Logs an informational message when a task lifecycle status transitions.

@@ -97,7 +97,7 @@ public sealed class TaskMarkdownFormatter : ITaskMarkdownFormatter
     public string FormatTodoAdded(AddTodoResult result) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Added todo [#{result.TodoId}] to **{result.TaskId}** (order: {result.OrderIndex}): {result.Description} (updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
+            $"Added todo [#{result.TodoId}] to **{result.TaskId}**: {result.Description} (updated: {result.TaskUpdatedAtUtc.UtcDateTime:O}).");
 
     /// <inheritdoc />
     public string FormatStatusUpdated(UpdateTaskStatusResult result)

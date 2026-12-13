@@ -85,7 +85,6 @@ public class AnachronicleDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Description).IsRequired();
-            entity.Property(e => e.OrderIndex).IsRequired();
             entity.Property(e => e.IsCompleted).IsRequired();
             entity.Property(e => e.CreatedAtUtc).IsRequired();
             entity.Property(e => e.CompletedAtUtc);
