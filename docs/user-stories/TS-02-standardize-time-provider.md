@@ -1,6 +1,6 @@
 # TS-02: Standardize `TimeProvider` Across API & Tests
 
-- **Status**: `Draft`
+- **Status**: `Completed`
 - **Priority**: Low
 - **Type**: Technical Story (Testability / Determinism)
 - **Target Component**: API Handlers, Controllers, MCP Tools, Unit & Integration Tests
@@ -21,7 +21,7 @@
 
 ## 2. Scope & Acceptance Criteria
 
-- [ ] **AC-1 (API Migration)**: Inject `TimeProvider` into `TaskInitializeCommandHandler`, `DiagnosticTools`, and `HealthController`, replacing all direct `DateTimeOffset.UtcNow` calls with `_timeProvider.GetUtcNow()`.
-- [ ] **AC-2 (Golden Path Alignment)**: Bring `TaskInitializeCommandHandler` in line with newer command handlers (inject `IPublisher` and `ILogger<TaskInitializeCommandHandler>` with `[LoggerMessage]`, check `TaskIdParser.TryParse` return value, avoid unsafe `Enum.Parse`, and decide whether `task_initialize` should return Markdown like the other MCP tools).
-- [ ] **AC-3 (Deterministic Test Clock)**: Add `Microsoft.Extensions.TimeProvider.Testing` (`FakeTimeProvider`) to `Anachronicle.Tests.Unit` (or a shared test `FakeTimeProvider`) and replace duplicated local `FixedTimeProvider` classes and `BeCloseTo(DateTimeOffset.UtcNow, ...)` assertions with exact timestamp assertions.
-- [ ] **AC-4 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass with zero direct `DateTimeOffset.UtcNow` calls in API handlers/controllers/tools.
+- [x] **AC-1 (API Migration)**: Inject `TimeProvider` into `TaskInitializeCommandHandler`, `DiagnosticTools`, and `HealthController`, replacing all direct `DateTimeOffset.UtcNow` calls with `_timeProvider.GetUtcNow()`.
+- [x] **AC-2 (Golden Path Alignment)**: Bring `TaskInitializeCommandHandler` in line with newer command handlers (inject `IPublisher` and `ILogger<TaskInitializeCommandHandler>` with `[LoggerMessage]`, check `TaskIdParser.TryParse` return value, avoid unsafe `Enum.Parse`; Markdown output decision for `task_initialize` deferred to `TS-10`).
+- [x] **AC-3 (Deterministic Test Clock)**: Add `Microsoft.Extensions.TimeProvider.Testing` (`FakeTimeProvider`) to `Anachronicle.Tests.Unit` (or a shared test `FakeTimeProvider`) and replace duplicated local `FixedTimeProvider` classes and `BeCloseTo(DateTimeOffset.UtcNow, ...)` assertions with exact timestamp assertions.
+- [x] **AC-4 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass with zero direct `DateTimeOffset.UtcNow` calls in API handlers/controllers/tools.
