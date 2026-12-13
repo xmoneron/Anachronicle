@@ -33,7 +33,7 @@ This directory maintains the source of truth for Anachronicle functional require
 | ID | File | Title | Status |
 |---|---|---|---|
 | **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Completed` |
-| **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Draft` |
+| **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Completed` |
 | **TS-03** | [`TS-03-shared-contracts-and-client.md`](./TS-03-shared-contracts-and-client.md) | Shared Contracts & Typed Client Library | `Draft` |
 | **TS-04** | [`TS-04-realtime-client-resilience.md`](./TS-04-realtime-client-resilience.md) | Real-Time SignalR Client Resilience & State Synchronization | `Draft` |
 | **TS-05** | [`TS-05-optimistic-concurrency-db-token.md`](./TS-05-optimistic-concurrency-db-token.md) | Database-Enforced Optimistic Concurrency | `Draft` |
@@ -41,6 +41,7 @@ This directory maintains the source of truth for Anachronicle functional require
 | **TS-07** | [`TS-07-build-packaging-and-docker-hygiene.md`](./TS-07-build-packaging-and-docker-hygiene.md) | Build, Packaging & Docker Hygiene | `Draft` |
 | **TS-08** | [`TS-08-dashboard-readability-and-ux.md`](./TS-08-dashboard-readability-and-ux.md) | Dashboard Component Decoupling, Local Time & Asset Pipeline | `Draft` |
 | **TS-09** | [`TS-09-docs-and-skills-alignment.md`](./TS-09-docs-and-skills-alignment.md) | Documentation, Backlog & Agent Skills Alignment | `Completed` |
+| **TS-10** | [`TS-10-task-initialize-markdown-output.md`](./TS-10-task-initialize-markdown-output.md) | Align `task_initialize` MCP Output with Compact Markdown Format | `Draft` |
 
 ---
 
