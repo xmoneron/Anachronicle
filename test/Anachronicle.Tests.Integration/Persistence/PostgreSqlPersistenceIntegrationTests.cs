@@ -59,8 +59,8 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
                 ContextSummary = "Relevant files: AnachronicleDbContext.cs",
                 Todos =
                 [
-                    new() { Description = "Create entities", OrderIndex = 0, IsCompleted = true },
-                    new() { Description = "Add tests", OrderIndex = 1, IsCompleted = false }
+                    new() { Description = "Create entities", IsCompleted = true },
+                    new() { Description = "Add tests", IsCompleted = false }
                 ]
             };
 
@@ -99,8 +99,8 @@ public class PostgreSqlPersistenceIntegrationTests : IClassFixture<CustomWebAppl
                 Objective = "Verify cascade delete in PostgreSQL",
                 Todos =
                 [
-                    new() { Description = "Todo 1", OrderIndex = 0 },
-                    new() { Description = "Todo 2", OrderIndex = 1 }
+                    new() { Description = "Todo 1" },
+                    new() { Description = "Todo 2" }
                 ]
             };
 

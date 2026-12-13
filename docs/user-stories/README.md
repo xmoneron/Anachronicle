@@ -32,7 +32,7 @@ This directory maintains the source of truth for Anachronicle functional require
 
 | ID | File | Title | Status |
 |---|---|---|---|
-| **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Draft` |
+| **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Completed` |
 | **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Draft` |
 | **TS-03** | [`TS-03-shared-contracts-and-client.md`](./TS-03-shared-contracts-and-client.md) | Shared Contracts & Typed Client Library | `Draft` |
 | **TS-04** | [`TS-04-realtime-client-resilience.md`](./TS-04-realtime-client-resilience.md) | Real-Time SignalR Client Resilience & State Synchronization | `Draft` |

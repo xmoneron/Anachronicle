@@ -16,11 +16,9 @@ internal static class TaskResponseMapper
         CreatedAtUtc: task.CreatedAtUtc,
         UpdatedAtUtc: task.UpdatedAtUtc,
         Todos: task.Todos
-            .OrderBy(t => t.OrderIndex)
-            .ThenBy(t => t.Id)
+            .OrderBy(t => t.Id)
             .Select(t => new TodoItemResponseDto(
                 Id: t.Id,
-                OrderIndex: t.OrderIndex,
                 Description: t.Description,
                 IsCompleted: t.IsCompleted,
                 CreatedAtUtc: t.CreatedAtUtc,

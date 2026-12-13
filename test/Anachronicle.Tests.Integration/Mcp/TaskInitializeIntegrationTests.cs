@@ -120,9 +120,7 @@ public class TaskInitializeIntegrationTests : IClassFixture<CustomWebApplication
             .FirstOrDefaultAsync(t => t.Title == "Task with Todos");
 
         saved.Should().NotBeNull();
-        saved!.Todos.Should().HaveCount(3);
-        saved.Todos.Select(t => t.Description).Should().ContainInOrder("Setup migrations", "Implement tool", "Write tests");
-        saved.Todos.Select(t => t.OrderIndex).Should().ContainInOrder(0, 1, 2);
+        saved!.Todos.OrderBy(t => t.Id).Select(t => t.Description).Should().Equal("Setup migrations", "Implement tool", "Write tests");
         saved.Todos.Should().OnlyContain(t => !t.IsCompleted);
     }
 

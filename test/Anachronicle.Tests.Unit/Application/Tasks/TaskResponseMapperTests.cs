@@ -12,7 +12,7 @@ namespace Anachronicle.Tests.Unit.Application.Tasks;
 public class TaskResponseMapperTests
 {
     [Fact]
-    public void ToResponseDto_MapsFieldsAndOrdersTodosByOrderIndexThenId()
+    public void ToResponseDto_MapsFieldsAndOrdersTodosByIdAscending()
     {
         // Arrange
         var created = new DateTimeOffset(2026, 12, 12, 10, 0, 0, TimeSpan.Zero);
@@ -30,9 +30,9 @@ public class TaskResponseMapperTests
             UpdatedAtUtc = updated,
             Todos =
             [
-                new TodoItem { Id = 12, OrderIndex = 1, Description = "Second tie-breaker", IsCompleted = false, CreatedAtUtc = created },
-                new TodoItem { Id = 10, OrderIndex = 1, Description = "First tie-breaker", IsCompleted = true, CreatedAtUtc = created, CompletedAtUtc = updated },
-                new TodoItem { Id = 15, OrderIndex = 0, Description = "Top item", IsCompleted = false, CreatedAtUtc = created }
+                new TodoItem { Id = 12, Description = "Second item", IsCompleted = false, CreatedAtUtc = created },
+                new TodoItem { Id = 10, Description = "First item", IsCompleted = true, CreatedAtUtc = created, CompletedAtUtc = updated },
+                new TodoItem { Id = 15, Description = "Third item", IsCompleted = false, CreatedAtUtc = created }
             ]
         };
 
@@ -48,9 +48,9 @@ public class TaskResponseMapperTests
             UpdatedAtUtc: updated,
             Todos:
             [
-                new TodoItemResponseDto(15, 0, "Top item", false, created, null),
-                new TodoItemResponseDto(10, 1, "First tie-breaker", true, created, updated),
-                new TodoItemResponseDto(12, 1, "Second tie-breaker", false, created, null)
+                new TodoItemResponseDto(10, "First item", true, created, updated),
+                new TodoItemResponseDto(12, "Second item", false, created, null),
+                new TodoItemResponseDto(15, "Third item", false, created, null)
             ]);
 
         // Act

@@ -24,11 +24,9 @@ internal static class TaskDetailProjections
         task.UpdatedAtUtc,
         task.CompletedAtUtc,
         task.Todos
-            .OrderBy(td => td.OrderIndex)
-            .ThenBy(td => td.Id)
+            .OrderBy(td => td.Id)
             .Select(td => new TodoItemResponseDto(
                 td.Id,
-                td.OrderIndex,
                 td.Description,
                 td.IsCompleted,
                 td.CreatedAtUtc,

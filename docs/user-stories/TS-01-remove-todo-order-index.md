@@ -1,6 +1,6 @@
 # TS-01: Remove Redundant `OrderIndex` from `TodoItem`
 
-- **Status**: `Draft`
+- **Status**: `Completed`
 - **Priority**: Low
 - **Type**: Technical Story (Cleanup / Simplification)
 - **Target Component**: Domain, EF Core Persistence, API DTOs, Dashboard
@@ -15,7 +15,7 @@
 
 ## 2. Scope & Acceptance Criteria
 
-- [ ] **AC-1 (Persistence)**: Remove `OrderIndex` from `TodoItem`, `AnachronicleDbContext`, and generate an EF Core migration dropping the `OrderIndex` column from `TodoItems`.
-- [ ] **AC-2 (Ordering)**: Order todos exclusively by `Id` across `TaskResponseMapper`, `TaskDetailProjections`, `TaskInitializeCommandHandler`, and `AddTodoCommandHandler`.
-- [ ] **AC-3 (Contracts & Dashboard)**: Remove `OrderIndex` from `TodoItemResponseDto`, `AddTodoResult`, `TodoItemViewModel`, `TaskMarkdownFormatter.FormatTodoAdded`, and affected unit/integration tests.
-- [ ] **AC-4 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass cleanly.
+- [x] **AC-1 (Persistence)**: Remove `OrderIndex` from `TodoItem`, `AnachronicleDbContext`, and generate an EF Core migration dropping the `OrderIndex` column from `TodoItems`.
+- [x] **AC-2 (Ordering)**: Order todos exclusively by `Id` across `TaskResponseMapper`, `TaskDetailProjections`, `TaskInitializeCommandHandler`, and `AddTodoCommandHandler`.
+- [x] **AC-3 (Contracts & Dashboard)**: Remove `OrderIndex` from `TodoItemResponseDto`, `AddTodoResult`, `TodoItemViewModel`, `TaskMarkdownFormatter.FormatTodoAdded`, and affected unit/integration tests.
+- [x] **AC-4 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass cleanly.

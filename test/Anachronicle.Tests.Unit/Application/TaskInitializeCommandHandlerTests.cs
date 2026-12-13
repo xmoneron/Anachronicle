@@ -82,9 +82,7 @@ public class TaskInitializeCommandHandlerTests
 
         var savedTask = await dbContext.Tasks.Include(t => t.Todos).FirstOrDefaultAsync(t => t.Title == "Task with checklist");
         savedTask.Should().NotBeNull();
-        savedTask!.Todos.Should().HaveCount(2);
-        savedTask.Todos.Select(t => t.Description).Should().ContainInOrder("Step A", "Step B");
-        savedTask.Todos.Select(t => t.OrderIndex).Should().ContainInOrder(0, 1);
+        savedTask!.Todos.OrderBy(t => t.Id).Select(t => t.Description).Should().Equal("Step A", "Step B");
 
         await mediator.Received(1).Publish(
             Arg.Is<TaskCreatedEvent>(e => e.Task.Todos.Count == 2),

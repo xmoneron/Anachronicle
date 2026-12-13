@@ -61,8 +61,8 @@ public class TaskGetIntegrationTests : IClassFixture<CustomWebApplicationFactory
             ParentTaskId = parent.Id,
             Todos =
             [
-                new TodoItem { Description = "Check SQL", OrderIndex = 0, IsCompleted = true },
-                new TodoItem { Description = "Run TI", OrderIndex = 1, IsCompleted = false }
+                new TodoItem { Description = "Check SQL", IsCompleted = true },
+                new TodoItem { Description = "Run TI", IsCompleted = false }
             ]
         };
         dbContext.Tasks.Add(task);

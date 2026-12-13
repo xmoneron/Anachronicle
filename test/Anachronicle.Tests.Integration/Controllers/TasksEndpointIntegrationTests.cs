@@ -93,9 +93,9 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
             UpdatedAtUtc = DateTimeOffset.UtcNow
         };
 
-        taskWithTodos.Todos.Add(new TodoItem { Description = "Step 2", OrderIndex = 1 });
-        taskWithTodos.Todos.Add(new TodoItem { Description = "Step 1", OrderIndex = 0 });
-        taskWithTodos.Todos.Add(new TodoItem { Description = "Step 3", OrderIndex = 2 });
+        taskWithTodos.Todos.Add(new TodoItem { Id = 90002, Description = "Step 2" });
+        taskWithTodos.Todos.Add(new TodoItem { Id = 90001, Description = "Step 1" });
+        taskWithTodos.Todos.Add(new TodoItem { Id = 90003, Description = "Step 3" });
 
         dbContext.Tasks.Add(taskWithTodos);
         await dbContext.SaveChangesAsync();
@@ -111,8 +111,8 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
 
         var matchingTask = tasks!.FirstOrDefault(t => t.Title == taskWithTodos.Title);
         matchingTask.Should().NotBeNull();
-        matchingTask!.Todos.Should().HaveCount(3);
-        matchingTask.Todos.Select(t => t.Description).Should().ContainInOrder("Step 1", "Step 2", "Step 3");
+        matchingTask!.Todos.Select(t => t.Description).Should().Equal("Step 1", "Step 2", "Step 3");
+        matchingTask.Todos.Select(t => t.Id).Should().Equal(90001, 90002, 90003);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class TasksEndpointIntegrationTests : IClassFixture<CustomWebApplicationF
             Type = TaskRecordType.Development,
             Status = TaskRecordStatus.InProgress,
             ContextSummary = "## Context\nDetails here.",
-            Todos = [new TodoItem { Description = "Verify endpoint", OrderIndex = 0, IsCompleted = true }]
+            Todos = [new TodoItem { Description = "Verify endpoint", IsCompleted = true }]
         };
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();

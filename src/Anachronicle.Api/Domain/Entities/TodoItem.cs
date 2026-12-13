@@ -21,11 +21,6 @@ public class TodoItem
     public TaskRecord? TaskRecord { get; set; }
 
     /// <summary>
-    /// Gets or sets the sequential display and execution order index within the task checklist.
-    /// </summary>
-    public int OrderIndex { get; set; }
-
-    /// <summary>
     /// Gets or sets the description of the action item.
     /// </summary>
     public string Description { get; set; } = string.Empty;

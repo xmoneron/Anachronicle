@@ -65,11 +65,9 @@ public class AddTodoCommandHandler : ICommandHandler<AddTodoCommand, Result<AddT
         }
 
         var now = _timeProvider.GetUtcNow();
-        var nextOrder = task.Todos.Count == 0 ? 0 : task.Todos.Max(t => t.OrderIndex) + 1;
         var todo = new TodoItem
         {
             Description = command.Description.Trim(),
-            OrderIndex = nextOrder,
             IsCompleted = false,
             CreatedAtUtc = now
         };
@@ -79,12 +77,11 @@ public class AddTodoCommandHandler : ICommandHandler<AddTodoCommand, Result<AddT
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         await _publisher.Publish(new TaskUpdatedEvent(task.ToResponseDto(), now), cancellationToken);
-        _logger.TodoAdded(todo.Id, task.TaskId, todo.OrderIndex);
+        _logger.TodoAdded(todo.Id, task.TaskId);
 
         return new AddTodoResult(
             task.TaskId,
             todo.Id,
-            todo.OrderIndex,
             todo.Description,
             task.UpdatedAtUtc);
     }

@@ -94,8 +94,8 @@ public class GetActiveTasksSummaryQueryHandlerTests
             UpdatedAtUtc = older,
             Todos =
             [
-                new TodoItem { Description = "Done step", OrderIndex = 0, IsCompleted = true },
-                new TodoItem { Description = "Pending step", OrderIndex = 1, IsCompleted = false }
+                new TodoItem { Description = "Done step", IsCompleted = true },
+                new TodoItem { Description = "Pending step", IsCompleted = false }
             ]
         };
         dbContext.Tasks.Add(parent);
@@ -111,9 +111,9 @@ public class GetActiveTasksSummaryQueryHandlerTests
             UpdatedAtUtc = newer,
             Todos =
             [
-                new TodoItem { Description = "Step 1", OrderIndex = 0, IsCompleted = true },
-                new TodoItem { Description = "Step 2", OrderIndex = 1, IsCompleted = true },
-                new TodoItem { Description = "Step 3", OrderIndex = 2, IsCompleted = false }
+                new TodoItem { Description = "Step 1", IsCompleted = true },
+                new TodoItem { Description = "Step 2", IsCompleted = true },
+                new TodoItem { Description = "Step 3", IsCompleted = false }
             ]
         };
         dbContext.Tasks.Add(child);

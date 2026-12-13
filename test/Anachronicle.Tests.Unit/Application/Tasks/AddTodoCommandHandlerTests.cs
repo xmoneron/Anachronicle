@@ -13,7 +13,7 @@ using Xunit;
 namespace Anachronicle.Tests.Unit.Application.Tasks;
 
 /// <summary>
-/// Unit tests verifying todo appending, sequential <c>OrderIndex</c>, and event publishing in <see cref="AddTodoCommandHandler"/>.
+/// Unit tests verifying todo appending and event publishing in <see cref="AddTodoCommandHandler"/>.
 /// </summary>
 public class AddTodoCommandHandlerTests
 {
@@ -32,7 +32,7 @@ public class AddTodoCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WhenTaskHasExistingTodos_AppendsWithNextOrderIndex()
+    public async Task Handle_WhenTaskHasExistingTodos_AppendsNewTodoAndPublishesEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
@@ -45,12 +45,13 @@ public class AddTodoCommandHandlerTests
             Objective = "DoD",
             Todos =
             [
-                new TodoItem { Description = "First", OrderIndex = 0 },
-                new TodoItem { Description = "Second", OrderIndex = 2 }
+                new TodoItem { Description = "First" },
+                new TodoItem { Description = "Second" }
             ]
         };
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();
+        var existingMaxId = task.Todos.Max(t => t.Id);
 
         var handler = new AddTodoCommandHandler(
             dbContext,
@@ -64,9 +65,8 @@ public class AddTodoCommandHandlerTests
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.TaskId.Should().Be(task.TaskId);
-        result.Value.OrderIndex.Should().Be(3);
         result.Value.Description.Should().Be("Follow-up action");
-        result.Value.TodoId.Should().BeGreaterThan(0);
+        result.Value.TodoId.Should().BeGreaterThan(existingMaxId);
         result.Value.TaskUpdatedAtUtc.Should().Be(fixedNow);
 
         await publisher.Received(1).Publish(
@@ -75,7 +75,7 @@ public class AddTodoCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WhenTaskHasNoTodos_StartsAtOrderIndexZero()
+    public async Task Handle_WhenTaskHasNoTodos_AppendsFirstTodo()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
@@ -96,7 +96,8 @@ public class AddTodoCommandHandlerTests
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.OrderIndex.Should().Be(0);
+        result.Value.TodoId.Should().BeGreaterThan(0);
+        result.Value.Description.Should().Be("First step");
         result.Value.TaskUpdatedAtUtc.Should().Be(fixedNow);
     }
 

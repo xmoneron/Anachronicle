@@ -143,9 +143,9 @@ public class GetTaskByIdQueryHandlerTests
             ParentTaskId = parent.Id,
             Todos =
             [
-                new TodoItem { Description = "Third", OrderIndex = 2, IsCompleted = false },
-                new TodoItem { Description = "First", OrderIndex = 0, IsCompleted = true },
-                new TodoItem { Description = "Second", OrderIndex = 1, IsCompleted = false }
+                new TodoItem { Id = 30, Description = "Third", IsCompleted = false },
+                new TodoItem { Id = 10, Description = "First", IsCompleted = true },
+                new TodoItem { Id = 20, Description = "Second", IsCompleted = false }
             ]
         };
         dbContext.Tasks.Add(task);

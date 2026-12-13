@@ -70,7 +70,6 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
 
         if (command.InitialTodos != null && command.InitialTodos.Count > 0)
         {
-            var order = 0;
             foreach (var todo in command.InitialTodos)
             {
                 if (string.IsNullOrWhiteSpace(todo))
@@ -81,7 +80,6 @@ public class TaskInitializeCommandHandler : ICommandHandler<TaskInitializeComman
                 task.Todos.Add(new TodoItem
                 {
                     Description = todo.Trim(),
-                    OrderIndex = order++,
                     IsCompleted = false,
                     CreatedAtUtc = now
                 });
