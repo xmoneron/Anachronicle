@@ -12,6 +12,9 @@ Execute **only** Step `X` from `.ai/us-xx/plan.md` (or `.ai/ts-xx/plan.md`) with
 ## Execution Protocol
 
 1. **Minimal Context Load**:
+   - **Branch Setup (Step 1 only)**: Check the current Git branch (`git branch --show-current`). If not already on `<id>-<slug>` (matching `docs/user-stories/<ID>-<slug>.md`, lowercase, e.g., `us-04-blazor-dashboard-fallback` or `ts-01-remove-todo-order-index`):
+     - If the working tree has unrelated uncommitted changes (excluding `.ai/`), stop and ask the user before switching branches.
+     - Otherwise, create and switch to the branch (`git checkout -b <id>-<slug>`, or `git checkout <id>-<slug>` if it already exists) before making any code changes.
    - Read Step `X` in `.ai/<id>/plan.md` and track progress via `update_steps` / `update_focus`.
    - For Step 1, read `.ai/<id>/arch.md` (if present) or `docs/user-stories/<ID>-<slug>.md`. For Steps 2+, read the actual committed skeleton files as source of truth.
    - Reference the corresponding file in `TaskInitialize` as structural template when creating new slice components.
