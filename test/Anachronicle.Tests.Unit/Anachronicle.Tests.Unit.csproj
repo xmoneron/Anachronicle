@@ -31,6 +31,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Anachronicle.Api\Anachronicle.Api.csproj" />
+    <ProjectReference Include="..\..\src\Anachronicle.Client\Anachronicle.Client.csproj" />
+    <ProjectReference Include="..\..\src\Anachronicle.Contracts\Anachronicle.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Anachronicle.Dashboard\Anachronicle.Dashboard.csproj" />
   </ItemGroup>
 
