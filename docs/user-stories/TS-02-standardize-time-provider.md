@@ -22,5 +22,6 @@
 ## 2. Scope & Acceptance Criteria
 
 - [ ] **AC-1 (API Migration)**: Inject `TimeProvider` into `TaskInitializeCommandHandler`, `DiagnosticTools`, and `HealthController`, replacing all direct `DateTimeOffset.UtcNow` calls with `_timeProvider.GetUtcNow()`.
-- [ ] **AC-2 (Deterministic Test Clock)**: Add `Microsoft.Extensions.TimeProvider.Testing` (`FakeTimeProvider`) to `Anachronicle.Tests.Unit` (or a shared test `FakeTimeProvider`) and replace duplicated local `FixedTimeProvider` classes and `BeCloseTo(DateTimeOffset.UtcNow, ...)` assertions with exact timestamp assertions.
-- [ ] **AC-3 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass with zero direct `DateTimeOffset.UtcNow` calls in API handlers/controllers/tools.
+- [ ] **AC-2 (Golden Path Alignment)**: Bring `TaskInitializeCommandHandler` in line with newer command handlers (inject `IPublisher` and `ILogger<TaskInitializeCommandHandler>` with `[LoggerMessage]`, check `TaskIdParser.TryParse` return value, avoid unsafe `Enum.Parse`, and decide whether `task_initialize` should return Markdown like the other MCP tools).
+- [ ] **AC-3 (Deterministic Test Clock)**: Add `Microsoft.Extensions.TimeProvider.Testing` (`FakeTimeProvider`) to `Anachronicle.Tests.Unit` (or a shared test `FakeTimeProvider`) and replace duplicated local `FixedTimeProvider` classes and `BeCloseTo(DateTimeOffset.UtcNow, ...)` assertions with exact timestamp assertions.
+- [ ] **AC-4 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass with zero direct `DateTimeOffset.UtcNow` calls in API handlers/controllers/tools.

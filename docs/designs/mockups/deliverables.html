@@ -1,0 +1,60 @@
+<!-- Visual layout reference: Deliverables / Artifacts Library (Future US) -->
+<section id="view-deliverables" class="h-full flex flex-col md:flex-row overflow-hidden">
+  <!-- Master list sidebar -->
+  <aside class="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-900/40 flex flex-col">
+    <div class="p-4 border-b border-slate-800">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <span class="text-emerald-400">▤</span>
+        <span>Bibliothèque des Livrables</span>
+      </h3>
+      <p class="text-[11px] text-slate-400">Analyses Markdown et Handoffs</p>
+    </div>
+
+    <div class="p-3 border-b border-slate-800">
+      <input type="text" placeholder="Chercher dans les rapports..."
+             class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+    </div>
+
+    <div class="p-3 border-b border-slate-800/60 text-xs">
+      <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 block mb-2">Filtrer par catégorie</span>
+      <div class="flex flex-wrap gap-1.5">
+        <button class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/80 text-[11px]">Toutes</button>
+        <button class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[11px]">Analyse</button>
+        <button class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[11px]">Audit Archi</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-2 space-y-1.5">
+      <!-- List items: title, task ID (TSK-n), author, date -->
+    </div>
+  </aside>
+
+  <!-- Markdown reader pane -->
+  <section class="flex-1 flex flex-col bg-slate-950 overflow-y-auto">
+    <div class="border-b border-slate-800/80 bg-slate-900/60 px-6 py-3 flex items-center justify-between sticky top-0 backdrop-blur z-10">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-cyan-950 text-cyan-400 border border-cyan-800">Analysis</span>
+        <span class="text-xs text-slate-400 font-mono">Tâche source: <button class="text-cyan-400 underline hover:text-cyan-300 font-medium">TSK-42</button></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">Copier le Markdown</button>
+        <button class="text-xs bg-emerald-950 hover:bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-800 transition">Exporter</button>
+      </div>
+    </div>
+
+    <div class="p-6 lg:p-10 max-w-4xl mx-auto w-full">
+      <div class="mb-6 pb-6 border-b border-slate-800">
+        <h1 class="text-2xl font-bold text-white tracking-tight">Titre du livrable</h1>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 mt-2 font-mono">
+          <span>Auteur: <strong class="text-slate-200">Agent</strong></span>
+          <span>•</span>
+          <span>Généré le: <span class="text-slate-300">13/12/2026 09:00</span></span>
+        </div>
+      </div>
+
+      <article class="prose prose-invert max-w-none text-slate-300 text-sm leading-relaxed space-y-4">
+        <!-- Rendered via MarkdownViewer -->
+      </article>
+    </div>
+  </section>
+</section>

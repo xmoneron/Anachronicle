@@ -1,6 +1,6 @@
 # US-03: Live Progress Tracking & Journaling
 
-- **Status**: `Refining`
+- **Status**: `Completed`
 - **Priority**: High
 - **Linked Use Cases**: `UC-01`, `UC-02`, `UC-03`
 - **Target Component**: MCP Server, Task Journaling API, SignalR Hub, Blazor Dashboard
@@ -34,13 +34,13 @@ During execution, agents transition tasks across lifecycle states (e.g., pausing
 
 ## 3. Acceptance Criteria
 
-- [ ] **AC-1 (Todo State Toggle — MCP)**: Tool `task_update_todo(taskId, todoId, isCompleted)` toggles a specific todo item (`IsCompleted` and `CompletedAtUtc`). `task_get` exposes `[#id]` on each todo item so agents can target items reliably.
-- [ ] **AC-2 (Add Todo on the Fly — MCP)**: Tool `task_add_todo(taskId, description)` appends a new pending todo item with the next sequential `OrderIndex`.
-- [ ] **AC-3 (Task Status Transition — MCP)**: Tool `task_update_status(taskId, status)` updates task status (`Open`, `InProgress`, `Paused`, `Blocked`, `Completed`), setting `CompletedAtUtc` when transitioning to `Completed` and clearing it if reopened.
-- [ ] **AC-4 (Living Context Summary Update — MCP)**: Tool `task_update_context(taskId, contextSummary)` updates the task's `ContextSummary`.
-- [ ] **AC-5 (Activity Journaling & Progressive Disclosure — MCP)**: Tool `task_add_note(taskId, content, author?)` appends a timestamped note (`author` optional, defaults to `"Agent"`). `task_get` remains token-efficient by reporting only the note count, while `task_list_notes(taskId, limit?)` retrieves the chronological notes journal on demand.
-- [ ] **AC-6 (Audit Timestamp & SignalR Broadcast)**: Every mutation updates `UpdatedAtUtc` on the parent task and broadcasts a SignalR `TaskUpdated` event.
-- [ ] **AC-7 (Dashboard Live Sync & Read-Only Notes)**: The Blazor Dashboard reacts to `TaskUpdated` events in real time, and `TaskDetailModal` displays the task's chronological notes journal (read-only).
+- [x] **AC-1 (Todo State Toggle — MCP)**: Tool `task_update_todo(taskId, todoId, isCompleted)` toggles a specific todo item (`IsCompleted` and `CompletedAtUtc`). `task_get` exposes `[#id]` on each todo item so agents can target items reliably.
+- [x] **AC-2 (Add Todo on the Fly — MCP)**: Tool `task_add_todo(taskId, description)` appends a new pending todo item with the next sequential `OrderIndex`.
+- [x] **AC-3 (Task Status Transition — MCP)**: Tool `task_update_status(taskId, status)` updates task status (`Open`, `InProgress`, `Paused`, `Blocked`, `Completed`), setting `CompletedAtUtc` when transitioning to `Completed` and clearing it if reopened.
+- [x] **AC-4 (Living Context Summary Update — MCP)**: Tool `task_update_context(taskId, contextSummary)` updates the task's `ContextSummary`.
+- [x] **AC-5 (Activity Journaling & Progressive Disclosure — MCP)**: Tool `task_add_note(taskId, content, author?)` appends a timestamped note (`author` optional, defaults to `"Agent"`). `task_get` remains token-efficient by reporting only the note count, while `task_list_notes(taskId, limit?)` retrieves the chronological notes journal on demand.
+- [x] **AC-6 (Audit Timestamp & SignalR Broadcast)**: Every mutation updates `UpdatedAtUtc` on the parent task and broadcasts a SignalR `TaskUpdated` event.
+- [x] **AC-7 (Dashboard Live Sync & Read-Only Notes)**: The Blazor Dashboard reacts to `TaskUpdated` events in real time, and `TaskDetailModal` displays the task's chronological notes journal (read-only).
 
 > *Out of scope for US-03*: Manual UI editing/toggling from the Blazor Dashboard (covered by **US-04**).
 
@@ -48,4 +48,4 @@ During execution, agents transition tasks across lifecycle states (e.g., pausing
 
 ## 4. Technical Refinement & Architecture Notes
 
-*(To be elaborated with `dev-arch`)*
+*(Completed — merged in `main` at `010cd0c`.)*

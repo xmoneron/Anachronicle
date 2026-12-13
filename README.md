@@ -1,40 +1,66 @@
 # Anachronicle
 
-> Anachronicle is a specialized MCP server built with .NET MVC API using standard APIs, ModelContextProtocol SDK/specifications, Docker, and PostgreSQL. It provides persistent context management, non-linear activity tracking, and daily logging capabilities for multi-agent AI workflows, featuring a user-facing dashboard UI powered by Blazor.
+> .NET 10 MCP server, REST API, and Blazor Dashboard for persistent context management, non-linear activity tracking, and chronological journaling across multi-agent AI workflows.
 
-## 📋 Prerequisites
+## Prerequisites
 
-- [.NET SDK](https://dotnet.microsoft.com/download) (recommended version: .NET 10 or higher)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
 
-## 🚀 Quick Start
+## Quick Start
 
-### Local execution via .NET CLI
-
-```bash
-# Restore dependencies
-dotnet restore
-
-# Build solution
-dotnet build
-
-# Run application
-dotnet run
-```
-
-### With Docker
+### Option 1 — Docker Compose (All-in-One)
 
 ```bash
-# Build and run containers
 docker compose up --build
 ```
 
-## 🛠 Project Structure
+| Service | URL / Port | Notes |
+|---|---|---|
+| **API + MCP Server** | `http://localhost:5050` | MCP endpoint: `http://localhost:5050/mcp` · Skills: `http://localhost:5050/skills` |
+| **Blazor Dashboard** | `http://localhost:5001` | Live real-time UI via SignalR |
+| **PostgreSQL** | `localhost:5433` | Database `anachronicle` (`postgres` / `postgres` by default) |
 
-- `src/` — Application source code
-- `test/` — Unit tests and integration tests
-- `docker/` — Docker build targets and configuration
+### Option 2 — Local .NET CLI
 
-## 📄 License
+Start PostgreSQL (on port `5432` to match `appsettings.json`, or update `ConnectionStrings__DefaultConnection`), then run:
+
+```bash
+# Build & verify formatting
+DOTNET_CLI_HOME=.dotnet dotnet format --verify-no-changes
+DOTNET_CLI_HOME=.dotnet dotnet build
+
+# Run unit & integration tests (integration tests use Testcontainers PostgreSQL)
+DOTNET_CLI_HOME=.dotnet dotnet test
+
+# Run API (default http://localhost:5000)
+DOTNET_CLI_HOME=.dotnet dotnet run --project src/Anachronicle.Api
+
+# Run Blazor Dashboard (default http://localhost:5001)
+DOTNET_CLI_HOME=.dotnet dotnet run --project src/Anachronicle.Dashboard
+```
+
+## Connecting an AI Agent (MCP)
+
+Point your IDE or MCP client to the Streamable HTTP endpoint:
+
+- **Docker**: `http://localhost:5050/mcp`
+- **Local**: `http://localhost:5000/mcp`
+
+To give your AI agent the Anachronicle workflow skill, download and extract the packaged skill bundle into `.agents/skills/anachronicle-mcp/`:
+
+- `GET http://localhost:5050/skills` (index)
+- `GET http://localhost:5050/skills/anachronicle-mcp.zip`
+
+## Project Structure
+
+- `src/Anachronicle.Api` — ASP.NET Core REST API, SignalR Hub (`/hubs/tasks`), MCP Server (`/mcp`), EF Core + PostgreSQL
+- `src/Anachronicle.Dashboard` — Blazor InteractiveServer Dashboard
+- `test/Anachronicle.Tests.Unit` — xUnit + NSubstitute unit tests
+- `test/Anachronicle.Tests.Integration` — WebApplicationFactory + Testcontainers PostgreSQL integration tests
+- `docs/` — Coding rules, user/technical stories (`docs/user-stories/`), and frontend design spec (`docs/designs/`)
+- `docker/` — Dockerfiles & Compose stack
+
+## License
 
 Private license.

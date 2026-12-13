@@ -21,7 +21,7 @@ Mirror the Golden Path (`Application/Tasks/Commands/TaskInitialize/` and its cor
 - **Naming conventions**:
   - Class: `<TestedClass>Tests`
   - Method: `<Method>_<Scenario>_<ExpectedResult>`
-  - Example: `TaskInitializeCommandHandler_ValidInput_CreatesTask()`
+  - Example: `Handle_ValidInput_CreatesTask()`
 
 ## Integration Tests (TI)
 
