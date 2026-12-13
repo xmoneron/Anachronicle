@@ -106,4 +106,10 @@ public static partial class LogExtensions
     /// </summary>
     [LoggerMessage(EventId = 18, Level = LogLevel.Information, Message = "Retrieved {ReturnedCount} of {TotalCount} notes for task {TaskId}.")]
     public static partial void TaskNotesRetrieved(this ILogger logger, string taskId, int returnedCount, int totalCount);
+
+    /// <summary>
+    /// Logs an informational message when a new task is initialized.
+    /// </summary>
+    [LoggerMessage(EventId = 19, Level = LogLevel.Information, Message = "Initialized task {TaskId} ({TaskType}) with {TodoCount} todos.")]
+    public static partial void TaskInitialized(this ILogger logger, string taskId, string taskType, int todoCount);
 }

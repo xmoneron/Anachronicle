@@ -13,7 +13,7 @@ public class DiagnosticToolsTests
     public void Ping_WhenCalled_ReturnsSuccessAndServerInfo()
     {
         // Arrange
-        var tools = new DiagnosticTools();
+        var tools = new DiagnosticTools(TimeProvider.System);
 
         // Act
         var result = tools.Ping();

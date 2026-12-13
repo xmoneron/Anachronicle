@@ -5,6 +5,7 @@ using Anachronicle.Api.Infrastructure.Persistence;
 using FluentAssertions;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Xunit;
 
@@ -24,13 +25,23 @@ public class TaskInitializeCommandHandlerTests
         return new AnachronicleDbContext(options);
     }
 
+    private static TaskInitializeCommandHandler CreateHandler(
+        AnachronicleDbContext dbContext,
+        IPublisher publisher,
+        TimeProvider? timeProvider = null) =>
+        new(
+            dbContext,
+            publisher,
+            timeProvider ?? TimeProvider.System,
+            NullLogger<TaskInitializeCommandHandler>.Instance);
+
     [Fact]
     public async Task Handle_WithoutTodos_PersistsTaskAndPublishesTaskCreatedEvent()
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var mediator = Substitute.For<IMediator>();
-        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
         var command = new TaskInitializeCommand(
             Title: "Unit test task",
             Objective: "Verify handler persistence",
@@ -55,7 +66,7 @@ public class TaskInitializeCommandHandlerTests
         savedTask.ContextSummary.Should().Be("Unit context");
 
         // Assert that TaskCreatedEvent was published strictly with the persisted entity data
-        await mediator.Received(1).Publish(
+        await publisher.Received(1).Publish(
             Arg.Is<TaskCreatedEvent>(e => e.Task.TaskId == savedTask.TaskId && e.Task.Title == "Unit test task"),
             Arg.Any<CancellationToken>()
         );
@@ -66,8 +77,8 @@ public class TaskInitializeCommandHandlerTests
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var mediator = Substitute.For<IMediator>();
-        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
         var command = new TaskInitializeCommand(
             Title: "Task with checklist",
             Objective: "Verify todos",
@@ -84,7 +95,7 @@ public class TaskInitializeCommandHandlerTests
         savedTask.Should().NotBeNull();
         savedTask!.Todos.OrderBy(t => t.Id).Select(t => t.Description).Should().Equal("Step A", "Step B");
 
-        await mediator.Received(1).Publish(
+        await publisher.Received(1).Publish(
             Arg.Is<TaskCreatedEvent>(e => e.Task.Todos.Count == 2),
             Arg.Any<CancellationToken>()
         );
@@ -107,8 +118,8 @@ public class TaskInitializeCommandHandlerTests
         dbContext.Tasks.Add(parentTask);
         await dbContext.SaveChangesAsync();
 
-        var mediator = Substitute.For<IMediator>();
-        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
         var command = new TaskInitializeCommand(
             Title: "Subtask",
             Objective: "Subtask objective",
@@ -124,7 +135,7 @@ public class TaskInitializeCommandHandlerTests
         savedChild.Should().NotBeNull();
         savedChild!.ParentTaskId.Should().Be(parentTask.Id);
 
-        await mediator.Received(1).Publish(
+        await publisher.Received(1).Publish(
             Arg.Is<TaskCreatedEvent>(e => e.Task.ParentTaskId == parentTask.TaskId),
             Arg.Any<CancellationToken>()
         );
@@ -135,8 +146,8 @@ public class TaskInitializeCommandHandlerTests
     {
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
-        var mediator = Substitute.For<IMediator>();
-        var handler = new TaskInitializeCommandHandler(dbContext, mediator);
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
         var command = new TaskInitializeCommand(
             Title: "Orphan",
             Objective: "Orphan objective",
@@ -151,9 +162,53 @@ public class TaskInitializeCommandHandlerTests
         result.Error!.Code.Should().Be("Task.ParentNotFound");
 
         // Assert that NO event was published when validation/parent check fails
-        await mediator.DidNotReceive().Publish(
+        await publisher.DidNotReceive().Publish(
             Arg.Any<TaskCreatedEvent>(),
             Arg.Any<CancellationToken>()
         );
+    }
+
+    [Theory]
+    [InlineData("999")]
+    [InlineData("0")]
+    public async Task Handle_WithInvalidType_ReturnsValidationFailureWithoutPublishing(string invalidType)
+    {
+        // Arrange
+        using var dbContext = CreateInMemoryDbContext();
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
+        var command = new TaskInitializeCommand(
+            Title: "Bad Type",
+            Objective: "Verify safe enum parsing",
+            Type: invalidType);
+
+        // Act
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Task.InvalidType");
+        await publisher.DidNotReceive().Publish(Arg.Any<TaskCreatedEvent>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WithInvalidParentTaskIdFormat_ReturnsValidationFailureWithoutPublishing()
+    {
+        // Arrange
+        using var dbContext = CreateInMemoryDbContext();
+        var publisher = Substitute.For<IPublisher>();
+        var handler = CreateHandler(dbContext, publisher);
+        var command = new TaskInitializeCommand(
+            Title: "Bad Parent",
+            Objective: "Verify parent id parsing",
+            ParentTaskId: "not-a-valid-id");
+
+        // Act
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Task.InvalidParentId");
+        await publisher.DidNotReceive().Publish(Arg.Any<TaskCreatedEvent>(), Arg.Any<CancellationToken>());
     }
 }
