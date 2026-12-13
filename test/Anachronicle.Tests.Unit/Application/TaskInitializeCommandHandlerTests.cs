@@ -6,6 +6,7 @@ using FluentAssertions;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Xunit;
 
@@ -41,7 +42,8 @@ public class TaskInitializeCommandHandlerTests
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
         var publisher = Substitute.For<IPublisher>();
-        var handler = CreateHandler(dbContext, publisher);
+        var fixedNow = new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        var handler = CreateHandler(dbContext, publisher, new FakeTimeProvider(fixedNow));
         var command = new TaskInitializeCommand(
             Title: "Unit test task",
             Objective: "Verify handler persistence",
@@ -59,15 +61,21 @@ public class TaskInitializeCommandHandlerTests
         result.Value.Type.Should().Be("Development");
         result.Value.Status.Should().Be("Open");
         result.Value.TodoCount.Should().Be(0);
+        result.Value.CreatedAtUtc.Should().Be(fixedNow);
 
         var savedTask = await dbContext.Tasks.FirstOrDefaultAsync(t => t.Title == "Unit test task");
         savedTask.Should().NotBeNull();
         savedTask!.Objective.Should().Be("Verify handler persistence");
         savedTask.ContextSummary.Should().Be("Unit context");
+        savedTask.CreatedAtUtc.Should().Be(fixedNow);
+        savedTask.UpdatedAtUtc.Should().Be(fixedNow);
 
         // Assert that TaskCreatedEvent was published strictly with the persisted entity data
         await publisher.Received(1).Publish(
-            Arg.Is<TaskCreatedEvent>(e => e.Task.TaskId == savedTask.TaskId && e.Task.Title == "Unit test task"),
+            Arg.Is<TaskCreatedEvent>(e =>
+                e.Task.TaskId == savedTask.TaskId &&
+                e.Task.Title == "Unit test task" &&
+                e.OccurredAtUtc == fixedNow),
             Arg.Any<CancellationToken>()
         );
     }
@@ -78,7 +86,8 @@ public class TaskInitializeCommandHandlerTests
         // Arrange
         using var dbContext = CreateInMemoryDbContext();
         var publisher = Substitute.For<IPublisher>();
-        var handler = CreateHandler(dbContext, publisher);
+        var fixedNow = new DateTimeOffset(2026, 12, 13, 12, 30, 0, TimeSpan.Zero);
+        var handler = CreateHandler(dbContext, publisher, new FakeTimeProvider(fixedNow));
         var command = new TaskInitializeCommand(
             Title: "Task with checklist",
             Objective: "Verify todos",
@@ -94,9 +103,10 @@ public class TaskInitializeCommandHandlerTests
         var savedTask = await dbContext.Tasks.Include(t => t.Todos).FirstOrDefaultAsync(t => t.Title == "Task with checklist");
         savedTask.Should().NotBeNull();
         savedTask!.Todos.OrderBy(t => t.Id).Select(t => t.Description).Should().Equal("Step A", "Step B");
+        savedTask.Todos.Should().OnlyContain(t => t.CreatedAtUtc == fixedNow);
 
         await publisher.Received(1).Publish(
-            Arg.Is<TaskCreatedEvent>(e => e.Task.Todos.Count == 2),
+            Arg.Is<TaskCreatedEvent>(e => e.Task.Todos.Count == 2 && e.OccurredAtUtc == fixedNow),
             Arg.Any<CancellationToken>()
         );
     }

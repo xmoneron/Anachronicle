@@ -7,6 +7,7 @@ using FluentAssertions;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Xunit;
 
@@ -17,11 +18,6 @@ namespace Anachronicle.Tests.Unit.Application.Tasks;
 /// </summary>
 public class UpdateTodoCommandHandlerTests
 {
-    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => utcNow;
-    }
-
     private static AnachronicleDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AnachronicleDbContext>()
@@ -54,7 +50,7 @@ public class UpdateTodoCommandHandlerTests
         var handler = new UpdateTodoCommandHandler(
             dbContext,
             publisher,
-            new FixedTimeProvider(fixedNow),
+            new FakeTimeProvider(fixedNow),
             NullLogger<UpdateTodoCommandHandler>.Instance);
 
         // Act
@@ -90,7 +86,7 @@ public class UpdateTodoCommandHandlerTests
         var handler = new UpdateTodoCommandHandler(
             dbContext,
             publisher,
-            new FixedTimeProvider(fixedNow),
+            new FakeTimeProvider(fixedNow),
             NullLogger<UpdateTodoCommandHandler>.Instance);
 
         // Act
@@ -122,7 +118,7 @@ public class UpdateTodoCommandHandlerTests
         var handler = new UpdateTodoCommandHandler(
             dbContext,
             publisher,
-            new FixedTimeProvider(fixedNow),
+            new FakeTimeProvider(fixedNow),
             NullLogger<UpdateTodoCommandHandler>.Instance);
 
         // Act
