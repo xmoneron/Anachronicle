@@ -1,6 +1,6 @@
 # TS-03: WorkItem Domain Rename, Shared Contracts & Typed Client Library
 
-- **Status**: `Draft`
+- **Status**: `Completed`
 - **Priority**: High
 - **Type**: Technical Story (Architecture / Mutualization)
 - **Target Component**: `Anachronicle.Contracts` (new), `Anachronicle.Client` (new), `Anachronicle.Api`, `Anachronicle.Dashboard`, `skills/anachronicle-mcp`
@@ -37,9 +37,9 @@ Extracting shared contracts and a reusable .NET client library eliminates DTO du
 
 ## 3. Scope & Acceptance Criteria
 
-- [ ] **AC-1 (`Anachronicle.Contracts`)**: Create `src/Anachronicle.Contracts` with shared REST/SignalR DTOs (`WorkItemDto`, `WorkItemDetailDto`, `WorkItemReferenceDto`, `TodoItemDto`, `WorkItemNoteDto`, `WorkItemNotesDto`, `HealthStatusDto`), string-serialized `WorkItemStatus` / `WorkItemType` enums, `TodoProgress` extension, and `IWorkItemsClient` (`WorkItemCreated`, `WorkItemUpdated`).
-- [ ] **AC-2 (API Rename, Persistence & Typed Hub)**: Rename Domain/Application/REST/MCP/SignalR from `Task` to `WorkItem` (`WRK-`, `/api/work-items`, `/hubs/work-items`, `work_item_*` MCP tools), squash EF Core migrations into a clean `InitialCreate`, map Domain enums to Contracts via extension methods, and switch `WorkItemsHub` to `Hub<IWorkItemsClient>` (no hardcoded SignalR method names).
-- [ ] **AC-3 (`Anachronicle.Client`)**: Create `src/Anachronicle.Client` containing `ApiResult<T>`, typed HTTP clients (`IWorkItemClient`, `IApiHealthClient`), opt-in `WorkItemRealtimeClient` (without `IHostedService`), and separate DI registration extensions for HTTP and SignalR.
-- [ ] **AC-4 (Dashboard Migration)**: Update `Anachronicle.Dashboard` to consume `Anachronicle.Contracts` and `Anachronicle.Client`, add the thin `WorkItemRealtimeHostedService` adapter, remove duplicated ViewModels/services, replace string status/type comparisons with typed enums, and use `GetProgress()`.
-- [ ] **AC-5 (Solution, Docker & Skills)**: Register the new projects in `Anachronicle.sln`, update `docker/Dockerfile.api` and `docker/Dockerfile.dashboard`, and align `skills/anachronicle-mcp/` and `.agents/skills/anachronicle-mcp/` with `work_item_*` tools and `WRK-` IDs.
-- [ ] **AC-6 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass cleanly with no behavioral regression.
+- [x] **AC-1 (`Anachronicle.Contracts`)**: Create `src/Anachronicle.Contracts` with shared REST/SignalR DTOs (`WorkItemDto`, `WorkItemDetailDto`, `WorkItemReferenceDto`, `TodoItemDto`, `WorkItemNoteDto`, `WorkItemNotesDto`, `HealthStatusDto`), string-serialized `WorkItemStatus` / `WorkItemType` enums, `TodoProgress` extension, and `IWorkItemsClient` (`WorkItemCreated`, `WorkItemUpdated`).
+- [x] **AC-2 (API Rename, Persistence & Typed Hub)**: Rename Domain/Application/REST/MCP/SignalR from `Task` to `WorkItem` (`WRK-`, `/api/work-items`, `/hubs/work-items`, `work_item_*` MCP tools), squash EF Core migrations into a clean `InitialCreate`, map Domain enums to Contracts via extension methods, and switch `WorkItemsHub` to `Hub<IWorkItemsClient>` (no hardcoded SignalR method names).
+- [x] **AC-3 (`Anachronicle.Client`)**: Create `src/Anachronicle.Client` containing `ApiResult<T>`, typed HTTP clients (`IWorkItemClient`, `IApiHealthClient`), opt-in `WorkItemRealtimeClient` (without `IHostedService`), and separate DI registration extensions for HTTP and SignalR.
+- [x] **AC-4 (Dashboard Migration)**: Update `Anachronicle.Dashboard` to consume `Anachronicle.Contracts` and `Anachronicle.Client`, add the thin `WorkItemRealtimeHostedService` adapter, remove duplicated ViewModels/services, replace string status/type comparisons with typed enums, and use `GetProgress()`.
+- [x] **AC-5 (Solution, Docker & Skills)**: Register the new projects in `Anachronicle.sln`, update `docker/Dockerfile.api` and `docker/Dockerfile.dashboard`, and align `skills/anachronicle-mcp/` and `.agents/skills/anachronicle-mcp/` with `work_item_*` tools and `WRK-` IDs.
+- [x] **AC-6 (Verification)**: `dotnet format --verify-no-changes`, `dotnet build`, and `dotnet test` pass cleanly with no behavioral regression.

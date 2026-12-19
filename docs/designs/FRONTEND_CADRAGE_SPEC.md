@@ -17,7 +17,7 @@ High-density **Dark Operations / Monitoring** theme using Tailwind CSS Slate + s
 | **Muted Text** | `text-slate-500` | `#64748b` | Empty states, labels, footers |
 
 ### Semantic Accents
-- **Cyan (`text-cyan-400`, `bg-cyan-950/60`, `border-cyan-800`)**: Active workflow (`Open`, `InProgress`), `TSK-n` IDs, `LIVE` SignalR badge, progress bars.
+- **Cyan (`text-cyan-400`, `bg-cyan-950/60`, `border-cyan-800`)**: Active workflow (`Open`, `InProgress`), `WRK-n` IDs, `LIVE` SignalR badge, progress bars.
 - **Emerald (`text-emerald-400`, `bg-emerald-950/50`)**: `Completed` status, healthy API/PostgreSQL indicator, future Deliverables library.
 - **Amber (`text-amber-300`, `bg-amber-950/40`)**: `Paused` status, `Analysis` task type, `RECONNEXION` badge.
 - **Rose (`text-rose-400`, `bg-rose-950/50`)**: `Blocked` status, API disconnected indicator, error banners.
@@ -27,7 +27,7 @@ High-density **Dark Operations / Monitoring** theme using Tailwind CSS Slate + s
 
 Loaded in `Components/App.razor`:
 - **UI Sans**: `Plus Jakarta Sans` (`400`, `500`, `600`, `700`, `800`) — navigation, titles, body copy.
-- **Monospace**: `JetBrains Mono` (`400`, `500`, `700`) — task IDs (`TSK-n`), note IDs (`[#id]`), status badges, timestamps, code blocks.
+- **Monospace**: `JetBrains Mono` (`400`, `500`, `700`) — work item IDs (`WRK-n`), note IDs (`[#id]`), status badges, timestamps, code blocks.
 
 ## 3. Current Component Architecture (As-Built)
 
@@ -42,16 +42,18 @@ src/Anachronicle.Dashboard/
 │   ├── Layout/
 │   │   └── MainLayout.razor           # Sticky header, SignalR badge, API/PostgreSQL health
 │   ├── Pages/
-│   │   └── Home.razor                 # Active/All tasks board, counters, detail modal host
-│   └── Tasks/
-│       ├── TaskCard.razor             # Task summary card with progress & checklist
-│       ├── TaskDetailModal.razor      # Full context (Markdown), todos, paginated notes, links
-│       └── TodoChecklistView.razor    # Read-only checklist display
+│   │   └── Home.razor                      # Active/All work items board, counters, detail modal host
+│   └── WorkItems/
+│       ├── WorkItemCard.razor              # Work item summary card with progress & checklist
+│       ├── WorkItemDetailModal.razor(.cs)  # Full context (Markdown), todos, notes host, links
+│       ├── WorkItemNotesPanel.razor        # Paginated activity journal notes panel
+│       └── TodoChecklistView.razor         # Read-only checklist display
 ├── Services/
-│   ├── ApiHealthService.cs            # HTTP health check against API
-│   ├── MarkdownRenderer.cs            # Markdig with DisableHtml() + safe URL scheme filter
-│   ├── TaskRealtimeService.cs         # Singleton SignalR HubConnection
-│   └── TaskService.cs                 # HTTP client for tasks & notes
+│   ├── IMarkdownRenderer.cs                # Markdown sanitization contract
+│   ├── MarkdownRenderer.cs                 # Markdig with DisableHtml() + safe URL scheme filter
+│   └── WorkItemRealtimeHostedService.cs    # Thin IHostedService adapter for IWorkItemRealtimeClient
+├── wwwroot/
+│   └── app.css                             # `.markdown-prose` styling rules
 ```
 
 ### Security & Dependencies
@@ -63,4 +65,4 @@ src/Anachronicle.Dashboard/
 Unimplemented future views are kept as small, standalone HTML layout references (no mock JS):
 - `docs/designs/mockups/deliverables.html` — Future Artifacts / Deliverables library (master-detail Markdown reader).
 - `docs/designs/mockups/daily-standup.html` — Future Daily Standup summary view (`US-05`).
-- Planned UI improvements: shared contracts & client (`TS-03`), `TaskBoardStore` & SignalR resilience (`TS-04`), autonomous `TaskDetailModal` & `<LocalTime>` (`TS-08`), interactive human fallback (`US-04`), and context revision diff timeline (`US-06`).
+- Planned UI improvements: `WorkItemBoardStore` & SignalR resilience (`TS-04`), autonomous `WorkItemDetailModal` & `<LocalTime>` (`TS-08`), interactive human fallback (`US-04`), and context revision diff timeline (`US-06`).

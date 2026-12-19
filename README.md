@@ -54,8 +54,10 @@ To give your AI agent the Anachronicle workflow skill, download and extract the 
 
 ## Project Structure
 
-- `src/Anachronicle.Api` — ASP.NET Core REST API, SignalR Hub (`/hubs/tasks`), MCP Server (`/mcp`), EF Core + PostgreSQL
-- `src/Anachronicle.Dashboard` — Blazor InteractiveServer Dashboard
+- `src/Anachronicle.Contracts` — Shared REST/SignalR DTOs, string-serialized enums (`WorkItemStatus`, `WorkItemType`), and `IWorkItemsClient`
+- `src/Anachronicle.Client` — Reusable typed HTTP clients (`IWorkItemClient`, `IApiHealthClient`) and opt-in SignalR client (`IWorkItemRealtimeClient`)
+- `src/Anachronicle.Api` — ASP.NET Core REST API (`/api/work-items`), SignalR Hub (`/hubs/work-items`), MCP Server (`/mcp`), EF Core + PostgreSQL
+- `src/Anachronicle.Dashboard` — Blazor InteractiveServer Dashboard consuming `Anachronicle.Client`
 - `test/Anachronicle.Tests.Unit` — xUnit + NSubstitute unit tests
 - `test/Anachronicle.Tests.Integration` — WebApplicationFactory + Testcontainers PostgreSQL integration tests
 - `docs/` — Coding rules, user/technical stories (`docs/user-stories/`), and frontend design spec (`docs/designs/`)

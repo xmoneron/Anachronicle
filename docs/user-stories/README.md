@@ -34,7 +34,7 @@ This directory maintains the source of truth for Anachronicle functional require
 |---|---|---|---|
 | **TS-01** | [`TS-01-remove-todo-order-index.md`](./TS-01-remove-todo-order-index.md) | Remove Redundant `OrderIndex` from `TodoItem` | `Completed` |
 | **TS-02** | [`TS-02-standardize-time-provider.md`](./TS-02-standardize-time-provider.md) | Standardize `TimeProvider` Across API & Tests | `Completed` |
-| **TS-03** | [`TS-03-shared-contracts-and-client.md`](./TS-03-shared-contracts-and-client.md) | Shared Contracts & Typed Client Library | `Draft` |
+| **TS-03** | [`TS-03-shared-contracts-and-client.md`](./TS-03-shared-contracts-and-client.md) | `WorkItem` Domain Rename, Shared Contracts & Typed Client Library | `Completed` |
 | **TS-04** | [`TS-04-realtime-client-resilience.md`](./TS-04-realtime-client-resilience.md) | Real-Time SignalR Client Resilience & State Synchronization | `Draft` |
 | **TS-05** | [`TS-05-optimistic-concurrency-db-token.md`](./TS-05-optimistic-concurrency-db-token.md) | Database-Enforced Optimistic Concurrency | `Draft` |
 | **TS-06** | [`TS-06-domain-enrichment-and-mutation-cleanup.md`](./TS-06-domain-enrichment-and-mutation-cleanup.md) | Domain Model Enrichment & Backend Cleanup | `Draft` |

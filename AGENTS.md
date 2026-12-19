@@ -10,11 +10,13 @@
 - **Mission**: .NET 10 MCP server & API for persistent context, non-linear activity tracking, and daily logging across AI agents.
 - **Stack**: ASP.NET Core MVC API, ModelContextProtocol, EF Core + PostgreSQL, Blazor (Dashboard), Docker.
 - **Branching**: 1 User Story or Technical Story = 1 dev branch (`us-xx-<slug>` or `ts-xx-<slug>`). Working drafts live in `.ai/us-xx/` or `.ai/ts-xx/`.
-- **Golden Path**: For new vertical slices (commands/queries/MCP tools/tests), mirror `Application/Tasks/Commands/TaskInitialize/` and its unit/integration tests.
+- **Golden Path**: For new vertical slices (commands/queries/MCP tools/tests), mirror `Application/WorkItems/Commands/WorkItemInitialize/` and its unit/integration tests.
 - **Frontend References**: Use `docs/designs/FRONTEND_CADRAGE_SPEC.md` (as-built design system) and targeted per-view snippets in `docs/designs/mockups/`.
 
 ### Structure
 
+- `src/Anachronicle.Contracts` — Shared DTOs, enums, and `IWorkItemsClient`
+- `src/Anachronicle.Client` — Typed HTTP & opt-in SignalR client library
 - `src/Anachronicle.Api` — MCP server + API
 - `src/Anachronicle.Dashboard` — Blazor Dashboard
 - `test/Anachronicle.Tests.Unit` / `test/Anachronicle.Tests.Integration` — Tests
