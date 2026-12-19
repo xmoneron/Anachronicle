@@ -20,7 +20,7 @@ COPY src/Anachronicle.Contracts/ src/Anachronicle.Contracts/
 COPY src/Anachronicle.Client/ src/Anachronicle.Client/
 COPY src/Anachronicle.Dashboard/ src/Anachronicle.Dashboard/
 WORKDIR /source/src/Anachronicle.Dashboard
-RUN dotnet publish -c Release -o /app/publish --no-restore
+RUN dotnet publish -c Release -o /app/publish
 
 # Runtime Stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
