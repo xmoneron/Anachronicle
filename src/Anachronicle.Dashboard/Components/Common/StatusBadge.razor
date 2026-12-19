@@ -1,9 +1,10 @@
 @namespace Anachronicle.Dashboard.Components.Common
+@using Anachronicle.Contracts.WorkItems
 
-@if (!string.IsNullOrWhiteSpace(Type))
+@if (Type.HasValue)
 {
     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider @GetTypeClasses()">
-        @Type
+        @Type.Value
     </span>
 }
 
@@ -14,47 +15,47 @@
 
 @code {
     /// <summary>
-    /// Gets or sets the lifecycle status of the task.
+    /// Gets or sets the lifecycle status of the work item.
     /// </summary>
     [Parameter]
-    public string Status { get; set; } = string.Empty;
+    public WorkItemStatus Status { get; set; }
 
     /// <summary>
-    /// Gets or sets the optional classification type of the task.
+    /// Gets or sets the optional classification type of the work item.
     /// </summary>
     [Parameter]
-    public string? Type { get; set; }
+    public WorkItemType? Type { get; set; }
 
-    private string GetFormattedStatus() => Status.Trim() switch
+    private string GetFormattedStatus() => Status switch
     {
-        "InProgress" => "IN PROGRESS",
-        var s => s.ToUpperInvariant()
+        WorkItemStatus.InProgress => "IN PROGRESS",
+        _ => Status.ToString().ToUpperInvariant()
     };
 
-    private string GetStatusClasses() => Status.Trim().ToLowerInvariant() switch
+    private string GetStatusClasses() => Status switch
     {
-        "open" => "bg-cyan-950/60 text-cyan-400 border-cyan-800",
-        "inprogress" => "bg-cyan-900/40 text-cyan-300 border-cyan-600",
-        "paused" => "bg-amber-950/40 text-amber-300 border-amber-800",
-        "blocked" => "bg-rose-950/50 text-rose-400 border-rose-800",
-        "completed" => "bg-emerald-950/50 text-emerald-400 border-emerald-800",
+        WorkItemStatus.Open => "bg-cyan-950/60 text-cyan-400 border-cyan-800",
+        WorkItemStatus.InProgress => "bg-cyan-900/40 text-cyan-300 border-cyan-600",
+        WorkItemStatus.Paused => "bg-amber-950/40 text-amber-300 border-amber-800",
+        WorkItemStatus.Blocked => "bg-rose-950/50 text-rose-400 border-rose-800",
+        WorkItemStatus.Completed => "bg-emerald-950/50 text-emerald-400 border-emerald-800",
         _ => "bg-slate-800/80 text-slate-300 border-slate-700"
     };
 
-    private string GetStatusDotClasses() => Status.Trim().ToLowerInvariant() switch
+    private string GetStatusDotClasses() => Status switch
     {
-        "open" => "bg-cyan-400",
-        "inprogress" => "bg-cyan-300 animate-pulse",
-        "paused" => "bg-amber-400",
-        "blocked" => "bg-rose-400",
-        "completed" => "bg-emerald-400",
+        WorkItemStatus.Open => "bg-cyan-400",
+        WorkItemStatus.InProgress => "bg-cyan-300 animate-pulse",
+        WorkItemStatus.Paused => "bg-amber-400",
+        WorkItemStatus.Blocked => "bg-rose-400",
+        WorkItemStatus.Completed => "bg-emerald-400",
         _ => "bg-slate-400"
     };
 
-    private string GetTypeClasses() => Type?.Trim().ToLowerInvariant() switch
+    private string GetTypeClasses() => Type switch
     {
-        "development" => "bg-indigo-950/60 text-indigo-300 border border-indigo-800/60",
-        "analysis" => "bg-amber-950/40 text-amber-300 border border-amber-800/60",
+        WorkItemType.Development => "bg-indigo-950/60 text-indigo-300 border border-indigo-800/60",
+        WorkItemType.Analysis => "bg-amber-950/40 text-amber-300 border border-amber-800/60",
         _ => "bg-slate-800 text-slate-300 border border-slate-700"
     };
 }

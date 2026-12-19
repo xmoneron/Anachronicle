@@ -1,0 +1,76 @@
+.markdown-prose h1 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+.markdown-prose h2 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #67e8f9;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.markdown-prose h3 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.markdown-prose code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: #67e8f9;
+    background-color: #0f172a;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+}
+
+.markdown-prose pre {
+    background-color: #0f172a;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    border: 1px solid #1e293b;
+}
+
+.markdown-prose pre code {
+    padding: 0;
+    background-color: transparent;
+}
+
+.markdown-prose ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+}
+
+.markdown-prose ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+}
+
+.markdown-prose li + li {
+    margin-top: 0.25rem;
+}
+
+.markdown-prose a {
+    color: #22d3ee;
+    text-decoration: underline;
+}
+
+.markdown-prose table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.markdown-prose th {
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    padding: 0.25rem 0;
+}
+
+.markdown-prose td {
+    border-bottom: 1px solid rgb(30 41 59 / 0.8);
+    padding: 0.25rem 0;
+}

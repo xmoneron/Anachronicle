@@ -1,4 +1,5 @@
-@namespace Anachronicle.Dashboard.Components.Tasks
+@namespace Anachronicle.Dashboard.Components.WorkItems
+@using Anachronicle.Contracts.WorkItems
 
 @if (Todos.Count == 0)
 {
@@ -33,7 +34,7 @@ else
     /// Gets or sets the collection of checklist items to display.
     /// </summary>
     [Parameter]
-    public IReadOnlyList<TodoItemViewModel> Todos { get; set; } = [];
+    public IReadOnlyList<TodoItemDto> Todos { get; set; } = [];
 
     private static string GetCheckboxClasses(bool isCompleted) => isCompleted
         ? "bg-emerald-950/80 border-emerald-700/80"

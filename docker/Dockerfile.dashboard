@@ -6,6 +6,8 @@ WORKDIR /source
 COPY Anachronicle.sln ./
 COPY Directory.Build.props ./
 COPY .editorconfig ./
+COPY src/Anachronicle.Contracts/Anachronicle.Contracts.csproj src/Anachronicle.Contracts/
+COPY src/Anachronicle.Client/Anachronicle.Client.csproj src/Anachronicle.Client/
 COPY src/Anachronicle.Api/Anachronicle.Api.csproj src/Anachronicle.Api/
 COPY src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj src/Anachronicle.Dashboard/
 COPY test/Anachronicle.Tests.Unit/Anachronicle.Tests.Unit.csproj test/Anachronicle.Tests.Unit/
@@ -14,9 +16,11 @@ COPY test/Anachronicle.Tests.Integration/Anachronicle.Tests.Integration.csproj t
 RUN dotnet restore src/Anachronicle.Dashboard/Anachronicle.Dashboard.csproj
 
 # Copy source code and publish
+COPY src/Anachronicle.Contracts/ src/Anachronicle.Contracts/
+COPY src/Anachronicle.Client/ src/Anachronicle.Client/
 COPY src/Anachronicle.Dashboard/ src/Anachronicle.Dashboard/
 WORKDIR /source/src/Anachronicle.Dashboard
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish -c Release -o /app/publish --no-restore
 
 # Runtime Stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

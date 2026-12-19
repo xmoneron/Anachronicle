@@ -1,13 +1,11 @@
 @page "/"
 @namespace Anachronicle.Dashboard.Components.Pages
 @implements IDisposable
-@inject ITaskService TaskService
-@inject ITaskRealtimeService RealtimeService
-@inject ILogger<Home> Logger
-@using Anachronicle.Dashboard.Components.Common
-@using Anachronicle.Dashboard.Components.Tasks
-@using Anachronicle.Dashboard.Models
-@using Anachronicle.Dashboard.Services
+@inject IWorkItemClient WorkItemClient
+@inject IWorkItemRealtimeClient RealtimeClient
+@using Anachronicle.Client
+@using Anachronicle.Contracts.WorkItems
+@using Anachronicle.Dashboard.Components.WorkItems
 
 <PageTitle>Anachronicle — Flux d'Activité</PageTitle>
 
@@ -40,7 +38,7 @@
             </div>
 
             <button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-cyan-950/80 text-cyan-300 border border-cyan-800/80 hover:bg-cyan-900/60 hover:text-cyan-200 text-xs font-mono font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    @onclick="RefreshTasksAsync"
+                    @onclick="RefreshWorkItemsAsync"
                     disabled="@_isRefreshing">
                 <span class="@(_isRefreshing ? "animate-spin" : "")">⟳</span>
                 <span>@(_isRefreshing ? "Actualisation..." : "Actualiser")</span>
@@ -77,7 +75,7 @@
                 <span>@_errorMessage</span>
             </div>
             <button class="px-2.5 py-1 rounded bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs font-mono transition"
-                    @onclick="RefreshTasksAsync">
+                    @onclick="RefreshWorkItemsAsync">
                 Réessayer
             </button>
         </div>
@@ -91,39 +89,39 @@
             <p class="text-sm font-mono">Chargement des tâches actives en cours...</p>
         </div>
     }
-    else if (_tasks.Count == 0)
+    else if (_workItems.Count == 0)
     {
         <div class="p-12 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-xl space-y-3">
             <div class="text-3xl">📋</div>
             <h3 class="text-sm font-semibold text-slate-200">Aucune tâche active pour le moment</h3>
             <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                Les agents IA peuvent initialiser des tâches via l'outil MCP <code class="text-cyan-400 bg-slate-950 px-1.5 py-0.5 rounded font-mono">task_initialize</code> pour les afficher ici automatiquement en direct.
+                Les agents IA peuvent initialiser des tâches via l'outil MCP <code class="text-cyan-400 bg-slate-950 px-1.5 py-0.5 rounded font-mono">work_item_initialize</code> pour les afficher ici automatiquement en direct.
             </p>
         </div>
     }
     else
     {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach (var task in _tasks)
+            @foreach (var workItem in _workItems)
             {
-                <TaskCard @key="task.TaskId" Task="@task" OnSelect="OpenTaskDetailAsync" />
+                <WorkItemCard @key="workItem.WorkItemId" WorkItem="@workItem" OnSelect="OpenWorkItemDetailAsync" />
             }
         </div>
     }
 </div>
 
-<TaskDetailModal IsOpen="@_isModalOpen"
-                 IsLoading="@_isModalLoading"
-                 ErrorMessage="@_modalErrorMessage"
-                 Task="@_selectedTaskDetail"
-                 Notes="@_modalNotes"
-                 NotesTotalCount="@_modalNotesTotalCount"
-                 HasMoreNotes="@_modalHasMoreNotes"
-                 IsLoadingMoreNotes="@_isLoadingMoreNotes"
-                 NotesErrorMessage="@_modalNotesError"
-                 OnLoadMoreNotes="LoadMoreNotesAsync"
-                 OnClose="CloseTaskDetailModal"
-                 OnSelectTask="OpenTaskDetailAsync" />
+<WorkItemDetailModal IsOpen="@_isModalOpen"
+                     IsLoading="@_isModalLoading"
+                     ErrorMessage="@_modalErrorMessage"
+                     WorkItem="@_selectedWorkItemDetail"
+                     Notes="@_modalNotes"
+                     NotesTotalCount="@_modalNotesTotalCount"
+                     HasMoreNotes="@_modalHasMoreNotes"
+                     IsLoadingMoreNotes="@_isLoadingMoreNotes"
+                     NotesErrorMessage="@_modalNotesError"
+                     OnLoadMoreNotes="LoadMoreNotesAsync"
+                     OnClose="CloseWorkItemDetailModal"
+                     OnSelectWorkItem="OpenWorkItemDetailAsync" />
 
 @code {
     private const int NotesPageSize = 20;
@@ -132,13 +130,13 @@
     private bool _isRefreshing;
     private bool _includeCompleted;
     private string? _errorMessage;
-    private IReadOnlyList<TaskViewModel> _tasks = [];
+    private IReadOnlyList<WorkItemDto> _workItems = [];
 
     private bool _isModalOpen;
     private bool _isModalLoading;
     private string? _modalErrorMessage;
-    private TaskDetailViewModel? _selectedTaskDetail;
-    private IReadOnlyList<TaskNoteViewModel> _modalNotes = [];
+    private WorkItemDetailDto? _selectedWorkItemDetail;
+    private IReadOnlyList<WorkItemNoteDto> _modalNotes = [];
     private int _modalNotesTotalCount;
     private bool _modalHasMoreNotes;
     private bool _isLoadingMoreNotes;
@@ -147,40 +145,40 @@
     private long _detailRequestVersion;
     private long _silentRefreshVersion;
 
-    private int TotalActiveCount => _tasks.Count;
+    private int TotalActiveCount => _workItems.Count;
 
-    private int InProgressCount => _tasks.Count(t => t.Status.Equals("InProgress", StringComparison.OrdinalIgnoreCase));
+    private int InProgressCount => _workItems.Count(w => w.Status == WorkItemStatus.InProgress);
 
-    private int OpenCount => _tasks.Count(t => t.Status.Equals("Open", StringComparison.OrdinalIgnoreCase));
+    private int OpenCount => _workItems.Count(w => w.Status == WorkItemStatus.Open);
 
-    private int BlockedCount => _tasks.Count(t => t.Status.Equals("Blocked", StringComparison.OrdinalIgnoreCase));
+    private int BlockedCount => _workItems.Count(w => w.Status == WorkItemStatus.Blocked);
 
     protected override async Task OnInitializedAsync()
     {
-        RealtimeService.OnTaskCreated += HandleTaskCreatedAsync;
-        RealtimeService.OnTaskUpdated += HandleTaskUpdatedAsync;
-        await LoadTasksAsync();
+        RealtimeClient.OnWorkItemCreated += HandleWorkItemCreatedAsync;
+        RealtimeClient.OnWorkItemUpdated += HandleWorkItemUpdatedAsync;
+        await LoadWorkItemsAsync();
     }
 
-    private Task HandleTaskCreatedAsync(TaskViewModel newTask)
+    private Task HandleWorkItemCreatedAsync(WorkItemDto newWorkItem)
     {
         return InvokeAsync(() =>
         {
-            var updated = _tasks.Where(t => t.TaskId != newTask.TaskId).ToList();
-            updated.Insert(0, newTask);
-            _tasks = updated;
+            var updated = _workItems.Where(w => w.WorkItemId != newWorkItem.WorkItemId).ToList();
+            updated.Insert(0, newWorkItem);
+            _workItems = updated;
             StateHasChanged();
         });
     }
 
-    private Task HandleTaskUpdatedAsync(TaskViewModel updatedTask)
+    private Task HandleWorkItemUpdatedAsync(WorkItemDto updatedWorkItem)
     {
         return InvokeAsync(async () =>
         {
-            var list = _tasks.ToList();
-            var existingIndex = list.FindIndex(t => t.TaskId == updatedTask.TaskId);
+            var list = _workItems.ToList();
+            var existingIndex = list.FindIndex(w => w.WorkItemId == updatedWorkItem.WorkItemId);
 
-            if (!_includeCompleted && updatedTask.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+            if (!_includeCompleted && updatedWorkItem.Status == WorkItemStatus.Completed)
             {
                 if (existingIndex >= 0)
                 {
@@ -189,32 +187,32 @@
             }
             else if (existingIndex >= 0)
             {
-                list[existingIndex] = updatedTask;
+                list[existingIndex] = updatedWorkItem;
             }
             else
             {
-                list.Insert(0, updatedTask);
+                list.Insert(0, updatedWorkItem);
             }
 
-            _tasks = list;
+            _workItems = list;
             StateHasChanged();
 
-            if (_isModalOpen && string.Equals(_selectedTaskDetail?.TaskId, updatedTask.TaskId, StringComparison.OrdinalIgnoreCase))
+            if (_isModalOpen && string.Equals(_selectedWorkItemDetail?.WorkItemId, updatedWorkItem.WorkItemId, StringComparison.OrdinalIgnoreCase))
             {
-                await RefreshOpenTaskDetailSilentlyAsync(updatedTask.TaskId);
+                await RefreshOpenWorkItemDetailSilentlyAsync(updatedWorkItem.WorkItemId);
             }
         });
     }
 
-    private async Task LoadTasksAsync()
+    private async Task LoadWorkItemsAsync()
     {
         _isLoading = true;
         _errorMessage = null;
 
-        var result = await TaskService.GetActiveTasksAsync(_includeCompleted);
-        if (result.IsSuccess)
+        var result = await WorkItemClient.GetActiveWorkItemsAsync(_includeCompleted);
+        if (result.IsSuccess && result.Value is not null)
         {
-            _tasks = result.Tasks;
+            _workItems = result.Value;
         }
         else
         {
@@ -224,15 +222,15 @@
         _isLoading = false;
     }
 
-    private async Task RefreshTasksAsync()
+    private async Task RefreshWorkItemsAsync()
     {
         _isRefreshing = true;
         _errorMessage = null;
 
-        var result = await TaskService.GetActiveTasksAsync(_includeCompleted);
-        if (result.IsSuccess)
+        var result = await WorkItemClient.GetActiveWorkItemsAsync(_includeCompleted);
+        if (result.IsSuccess && result.Value is not null)
         {
-            _tasks = result.Tasks;
+            _workItems = result.Value;
         }
         else
         {
@@ -250,10 +248,10 @@
         }
 
         _includeCompleted = includeCompleted;
-        await RefreshTasksAsync();
+        await RefreshWorkItemsAsync();
     }
 
-    private async Task OpenTaskDetailAsync(string taskId)
+    private async Task OpenWorkItemDetailAsync(string workItemId)
     {
         _detailCts?.Cancel();
         _detailCts?.Dispose();
@@ -268,8 +266,8 @@
 
         try
         {
-            var detailTask = TaskService.GetTaskByIdAsync(taskId, cts.Token);
-            var notesTask = TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: 0, cts.Token);
+            var detailTask = WorkItemClient.GetWorkItemByIdAsync(workItemId, cts.Token);
+            var notesTask = WorkItemClient.GetWorkItemNotesAsync(workItemId, limit: NotesPageSize, offset: 0, cts.Token);
             await Task.WhenAll(detailTask, notesTask);
 
             if (requestVersion != _detailRequestVersion || !_isModalOpen || cts.IsCancellationRequested)
@@ -278,14 +276,14 @@
             }
 
             var result = detailTask.Result;
-            if (result.IsSuccess && result.Task is not null)
+            if (result.IsSuccess && result.Value is not null)
             {
-                _selectedTaskDetail = result.Task;
+                _selectedWorkItemDetail = result.Value;
                 ApplyNotesResult(notesTask.Result, mergeWithExisting: false);
             }
             else
             {
-                _modalErrorMessage = result.ErrorMessage ?? $"Impossible de charger la tâche '{taskId}'.";
+                _modalErrorMessage = result.ErrorMessage ?? $"Impossible de charger la tâche '{workItemId}'.";
             }
 
             _isModalLoading = false;
@@ -296,7 +294,7 @@
         }
     }
 
-    private async Task RefreshOpenTaskDetailSilentlyAsync(string taskId)
+    private async Task RefreshOpenWorkItemDetailSilentlyAsync(string workItemId)
     {
         var cts = _detailCts;
         if (cts is null || cts.IsCancellationRequested)
@@ -309,8 +307,8 @@
 
         try
         {
-            var detailTask = TaskService.GetTaskByIdAsync(taskId, cts.Token);
-            var notesTask = TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: 0, cts.Token);
+            var detailTask = WorkItemClient.GetWorkItemByIdAsync(workItemId, cts.Token);
+            var notesTask = WorkItemClient.GetWorkItemNotesAsync(workItemId, limit: NotesPageSize, offset: 0, cts.Token);
             await Task.WhenAll(detailTask, notesTask);
 
             if (requestVersion != _detailRequestVersion ||
@@ -321,22 +319,22 @@
                 return;
             }
 
-            if (detailTask.Result.IsSuccess && detailTask.Result.Task is not null)
+            if (detailTask.Result.IsSuccess && detailTask.Result.Value is not null)
             {
-                _selectedTaskDetail = detailTask.Result.Task;
+                _selectedWorkItemDetail = detailTask.Result.Value;
                 ApplyNotesResult(notesTask.Result, mergeWithExisting: true);
                 StateHasChanged();
             }
         }
         catch (OperationCanceledException)
         {
-            // Superseded by modal close or task switch.
+            // Superseded by modal close or work item switch.
         }
     }
 
     private async Task LoadMoreNotesAsync()
     {
-        if (_selectedTaskDetail is null || _isLoadingMoreNotes || !_modalHasMoreNotes)
+        if (_selectedWorkItemDetail is null || _isLoadingMoreNotes || !_modalHasMoreNotes)
         {
             return;
         }
@@ -348,23 +346,23 @@
         }
 
         var requestVersion = _detailRequestVersion;
-        var taskId = _selectedTaskDetail.TaskId;
+        var workItemId = _selectedWorkItemDetail.WorkItemId;
         _isLoadingMoreNotes = true;
         _modalNotesError = null;
 
         try
         {
-            var notesResult = await TaskService.GetTaskNotesAsync(taskId, limit: NotesPageSize, offset: _modalNotes.Count, cts.Token);
+            var notesResult = await WorkItemClient.GetWorkItemNotesAsync(workItemId, limit: NotesPageSize, offset: _modalNotes.Count, cts.Token);
             if (requestVersion != _detailRequestVersion || !_isModalOpen || cts.IsCancellationRequested)
             {
                 return;
             }
 
-            if (notesResult.IsSuccess)
+            if (notesResult.IsSuccess && notesResult.Value is not null)
             {
-                _modalNotes = MergeNotesChronologically(_modalNotes, notesResult.Notes);
-                _modalNotesTotalCount = notesResult.TotalCount;
-                _modalHasMoreNotes = _modalNotes.Count < notesResult.TotalCount && notesResult.HasMore;
+                _modalNotes = MergeNotesChronologically(_modalNotes, notesResult.Value.Notes);
+                _modalNotesTotalCount = notesResult.Value.TotalCount;
+                _modalHasMoreNotes = _modalNotes.Count < notesResult.Value.TotalCount && notesResult.Value.HasMore;
             }
             else
             {
@@ -373,7 +371,7 @@
         }
         catch (OperationCanceledException)
         {
-            // Superseded by modal close or task switch.
+            // Superseded by modal close or work item switch.
         }
         finally
         {
@@ -384,17 +382,17 @@
         }
     }
 
-    private void ApplyNotesResult(TaskNotesFetchResult notesResult, bool mergeWithExisting)
+    private void ApplyNotesResult(ApiResult<WorkItemNotesDto> notesResult, bool mergeWithExisting)
     {
-        if (notesResult.IsSuccess)
+        if (notesResult.IsSuccess && notesResult.Value is not null)
         {
             _modalNotes = mergeWithExisting
-                ? MergeNotesChronologically(_modalNotes, notesResult.Notes)
-                : notesResult.Notes;
-            _modalNotesTotalCount = notesResult.TotalCount;
+                ? MergeNotesChronologically(_modalNotes, notesResult.Value.Notes)
+                : notesResult.Value.Notes;
+            _modalNotesTotalCount = notesResult.Value.TotalCount;
             _modalHasMoreNotes = mergeWithExisting
-                ? _modalNotes.Count < notesResult.TotalCount
-                : notesResult.HasMore;
+                ? _modalNotes.Count < notesResult.Value.TotalCount
+                : notesResult.Value.HasMore;
             _modalNotesError = null;
         }
         else
@@ -403,9 +401,9 @@
         }
     }
 
-    private static IReadOnlyList<TaskNoteViewModel> MergeNotesChronologically(
-        IReadOnlyList<TaskNoteViewModel> existing,
-        IReadOnlyList<TaskNoteViewModel> incoming)
+    private static IReadOnlyList<WorkItemNoteDto> MergeNotesChronologically(
+        IReadOnlyList<WorkItemNoteDto> existing,
+        IReadOnlyList<WorkItemNoteDto> incoming)
     {
         return existing
             .Concat(incoming)
@@ -415,7 +413,7 @@
             .ToList();
     }
 
-    private void CloseTaskDetailModal()
+    private void CloseWorkItemDetailModal()
     {
         _detailRequestVersion++;
         _silentRefreshVersion++;
@@ -431,7 +429,7 @@
     private void ResetModalState()
     {
         _modalErrorMessage = null;
-        _selectedTaskDetail = null;
+        _selectedWorkItemDetail = null;
         _modalNotes = [];
         _modalNotesTotalCount = 0;
         _modalHasMoreNotes = false;
@@ -443,7 +441,7 @@
     {
         _detailCts?.Cancel();
         _detailCts?.Dispose();
-        RealtimeService.OnTaskCreated -= HandleTaskCreatedAsync;
-        RealtimeService.OnTaskUpdated -= HandleTaskUpdatedAsync;
+        RealtimeClient.OnWorkItemCreated -= HandleWorkItemCreatedAsync;
+        RealtimeClient.OnWorkItemUpdated -= HandleWorkItemUpdatedAsync;
     }
 }

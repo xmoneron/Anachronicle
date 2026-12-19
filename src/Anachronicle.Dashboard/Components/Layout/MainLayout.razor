@@ -1,10 +1,11 @@
 @namespace Anachronicle.Dashboard.Components.Layout
 @inherits LayoutComponentBase
 @implements IDisposable
-@inject IApiHealthService HealthService
-@inject ITaskRealtimeService RealtimeService
+@inject IApiHealthClient HealthClient
+@inject IWorkItemRealtimeClient RealtimeClient
+@using Anachronicle.Client
+@using Anachronicle.Contracts.Health
 @using Anachronicle.Dashboard.Components.Common
-@using Anachronicle.Dashboard.Services
 
 <div class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
     <!-- En-tête Global de Monitoring -->
@@ -29,17 +30,17 @@
             <!-- Indicateurs Systèmes & Diagnostic -->
             <div class="flex items-center gap-3">
                 <!-- Statut Temps Réel SignalR -->
-                <RealtimeStatusBadge State="@RealtimeService.State" />
+                <RealtimeStatusBadge State="@RealtimeClient.State" />
 
                 <!-- Statut API / PostgreSQL -->
-                @if (_health == null)
+                @if (_healthResult == null)
                 {
                     <div class="flex items-center gap-2 text-xs text-slate-400 font-mono">
                         <span class="h-2 w-2 rounded-full bg-slate-600 animate-pulse"></span>
                         Vérification API...
                     </div>
                 }
-                else if (_health.IsConnected && _health.Status == "Healthy")
+                else if (_healthResult.IsSuccess && _healthResult.Value?.Status == "Healthy")
                 {
                     <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-xs font-mono">
                         <PulseIndicator Color="emerald" />
@@ -71,19 +72,19 @@
 </div>
 
 @code {
-    private ApiHealthViewModel? _health;
+    private ApiResult<HealthStatusDto>? _healthResult;
 
     protected override async Task OnInitializedAsync()
     {
-        RealtimeService.OnStateChanged += HandleRealtimeStateChanged;
+        RealtimeClient.OnStateChanged += HandleRealtimeStateChanged;
 
         try
         {
-            _health = await HealthService.CheckHealthAsync();
+            _healthResult = await HealthClient.GetStatusAsync();
         }
         catch
         {
-            // La gestion d'erreur est déjà faite dans ApiHealthService
+            // La gestion d'erreur est déjà faite dans ApiHealthClient
         }
     }
 
@@ -94,6 +95,6 @@
 
     public void Dispose()
     {
-        RealtimeService.OnStateChanged -= HandleRealtimeStateChanged;
+        RealtimeClient.OnStateChanged -= HandleRealtimeStateChanged;
     }
 }
