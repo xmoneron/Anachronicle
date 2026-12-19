@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Anachronicle.Client.DependencyInjection;
 
@@ -17,10 +18,23 @@ public static class AnachronicleClientServiceCollectionExtensions
         this IServiceCollection services,
         Action<AnachronicleClientOptions> configure)
     {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configure);
+        services.Configure(configure);
 
-        throw new NotImplementedException("Implemented in Step 3.");
+        services.AddHttpClient<IApiHealthClient, ApiHealthClient>((sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<AnachronicleClientOptions>>().Value;
+            client.BaseAddress = options.BaseAddress.NormalizeBaseAddress();
+            client.Timeout = options.HealthClientTimeout;
+        });
+
+        services.AddHttpClient<IWorkItemClient, WorkItemClient>((sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<AnachronicleClientOptions>>().Value;
+            client.BaseAddress = options.BaseAddress.NormalizeBaseAddress();
+            client.Timeout = options.WorkItemClientTimeout;
+        });
+
+        return services;
     }
 
     /// <summary>
@@ -33,9 +47,9 @@ public static class AnachronicleClientServiceCollectionExtensions
         this IServiceCollection services,
         Action<AnachronicleClientOptions> configure)
     {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configure);
+        services.Configure(configure);
+        services.AddSingleton<IWorkItemRealtimeClient, WorkItemRealtimeClient>();
 
-        throw new NotImplementedException("Implemented in Step 3.");
+        return services;
     }
 }
